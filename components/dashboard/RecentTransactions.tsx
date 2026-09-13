@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import Link from "next/link";
 import {
   ShoppingBag,
   Utensils,
@@ -9,7 +10,10 @@ import {
   TrendingUp,
   HelpCircle,
   LucideIcon,
+  Eye,
+  EyeOff,
 } from "lucide-react";
+
 
 export interface TransactionItem {
   id: string;
@@ -39,6 +43,8 @@ export function RecentTransactions({
   transactions,
   onViewAll,
 }: RecentTransactionsProps) {
+  const [hideRecent, setHideRecent] = useState(false);
+
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat("id-ID", {
       style: "currency",
@@ -50,13 +56,31 @@ export function RecentTransactions({
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-semibold text-gray-300">Transaksi Terbaru</h3>
-        <button
-          onClick={onViewAll}
-          className="text-[11px] font-medium text-[#6C5CE7] hover:underline"
-        >
-          Lihat Semua
-        </button>
+        <div className="flex items-center gap-2">
+          <h3 className="text-xs font-semibold text-gray-300">Transaksi Terbaru</h3>
+          <button
+            onClick={() => setHideRecent(!hideRecent)}
+            className="text-gray-400 hover:text-white transition-colors"
+            aria-label="Toggle Nominal Transaksi Terbaru"
+          >
+            {hideRecent ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+          </button>
+        </div>
+        {onViewAll ? (
+          <button
+            onClick={onViewAll}
+            className="text-[11px] font-medium text-[#6C5CE7] hover:underline"
+          >
+            Lihat Semua
+          </button>
+        ) : (
+          <Link
+            href="/riwayat"
+            className="text-[11px] font-medium text-[#6C5CE7] hover:underline"
+          >
+            Lihat Semua
+          </Link>
+        )}
       </div>
 
       {transactions.length === 0 ? (
@@ -94,8 +118,9 @@ export function RecentTransactions({
                       isIncome ? "text-[#10B981]" : "text-[#EF4444]"
                     }`}
                   >
-                    {isIncome ? "+" : "-"}
-                    {formatCurrency(tx.amount)}
+                    {hideRecent
+                      ? "••••••••"
+                      : `${isIncome ? "+" : "-"}${formatCurrency(tx.amount)}`}
                   </p>
                   <p className="text-[10px] text-gray-400 capitalize">{tx.category}</p>
                 </div>

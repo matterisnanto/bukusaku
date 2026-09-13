@@ -51,13 +51,13 @@ export function HeaderSaldo({
         <div className="absolute top-0 right-0 w-36 h-36 bg-[#6C5CE7]/15 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-400 font-medium">Total Saldo Aktif</span>
+          <span className="text-xs text-gray-400 font-medium tracking-wide">TOTAL SALDO</span>
           <button
             onClick={() => setShowBalance(!showBalance)}
             className="text-gray-400 hover:text-white transition-colors p-1"
-            aria-label="Toggle Saldo"
+            aria-label="Toggle Total Saldo"
           >
-            {showBalance ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            {showBalance ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
           </button>
         </div>
 
@@ -67,7 +67,10 @@ export function HeaderSaldo({
 
         {/* Cashflow Summary */}
         <div className="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-gray-800/70">
-          <div className="flex items-center gap-2.5">
+          <Link
+            href="/riwayat?type=pemasukan"
+            className="flex items-center gap-2.5 p-1.5 -m-1.5 rounded-xl hover:bg-white/5 transition-colors cursor-pointer"
+          >
             <div className="w-8 h-8 rounded-lg bg-[#10B981]/10 border border-[#10B981]/20 flex items-center justify-center text-[#10B981]">
               <ArrowDownLeft className="w-4 h-4" />
             </div>
@@ -77,9 +80,12 @@ export function HeaderSaldo({
                 {showBalance ? `+${formatCurrency(pemasukan)}` : "••••••"}
               </p>
             </div>
-          </div>
+          </Link>
 
-          <div className="flex items-center gap-2.5">
+          <Link
+            href="/riwayat?type=pengeluaran"
+            className="flex items-center gap-2.5 p-1.5 -m-1.5 rounded-xl hover:bg-white/5 transition-colors cursor-pointer"
+          >
             <div className="w-8 h-8 rounded-lg bg-[#EF4444]/10 border border-[#EF4444]/20 flex items-center justify-center text-[#EF4444]">
               <ArrowUpRight className="w-4 h-4" />
             </div>
@@ -89,7 +95,7 @@ export function HeaderSaldo({
                 {showBalance ? `-${formatCurrency(pengeluaran)}` : "••••••"}
               </p>
             </div>
-          </div>
+          </Link>
         </div>
       </div>
     </div>

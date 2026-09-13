@@ -1,7 +1,10 @@
 "use client";
 
 import React from "react";
-import { Wallet, Plus, CreditCard, Banknote } from "lucide-react";
+import { useState } from "react";
+
+import { Wallet, Plus, CreditCard, Banknote, Eye, EyeOff } from "lucide-react";
+
 
 export interface DompetItem {
   id: string;
@@ -17,6 +20,8 @@ interface DompetSliderProps {
 }
 
 export function DompetSlider({ dompetList, onAddDompet }: DompetSliderProps) {
+  const [hideDompet, setHideDompet] = useState(false);
+
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat("id-ID", {
       style: "currency",
@@ -39,7 +44,16 @@ export function DompetSlider({ dompetList, onAddDompet }: DompetSliderProps) {
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-semibold text-gray-300">Dompet Saya</h3>
+        <div className="flex items-center gap-2">
+          <h3 className="text-xs font-semibold text-gray-300">Dompet Saya</h3>
+          <button
+            onClick={() => setHideDompet(!hideDompet)}
+            className="text-gray-400 hover:text-white transition-colors"
+            aria-label="Toggle Saldo Dompet"
+          >
+            {hideDompet ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+          </button>
+        </div>
         <button
           onClick={onAddDompet}
           className="text-[11px] font-medium text-[#6C5CE7] hover:underline flex items-center gap-1"
@@ -63,7 +77,9 @@ export function DompetSlider({ dompetList, onAddDompet }: DompetSliderProps) {
               </div>
               <div>
                 <p className="text-[10px] text-gray-400 font-medium">Saldo</p>
-                <p className="text-xs font-bold text-white mt-0.5">{formatCurrency(item.balance)}</p>
+                <p className="text-xs font-bold text-white mt-0.5">
+                  {hideDompet ? "••••••••" : formatCurrency(item.balance)}
+                </p>
               </div>
             </div>
           );
