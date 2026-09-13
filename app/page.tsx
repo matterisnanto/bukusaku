@@ -11,6 +11,9 @@ import { ModalPenyesuaianSaldo } from "@/components/modals/ModalPenyesuaianSaldo
 import { ModalTransfer } from "@/components/modals/ModalTransfer";
 import { ModalVoiceInput } from "@/components/modals/ModalVoiceInput";
 import { ReportView } from "@/components/reports/ReportView";
+import { AnalysisView } from "@/components/analysis/AnalysisView";
+import { RealityCheckView } from "@/components/reality/RealityCheckView";
+
 
 import { ModalScanNota } from "@/components/modals/ModalScanNota";
 import { ModalInputManual } from "@/components/modals/ModalInputManual";
@@ -76,6 +79,9 @@ export default function Home() {
         </div>
       )}
       {activeTab === "laporan" && <ReportView />}
+      {activeTab === "analisis" && <AnalysisView />}
+      {activeTab === "realita" && <RealityCheckView />}
+
 
 
       <ModalTambahDompet
