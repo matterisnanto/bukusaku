@@ -10,6 +10,8 @@ import { ModalTambahDompet } from "@/components/modals/ModalTambahDompet";
 import { ModalPenyesuaianSaldo } from "@/components/modals/ModalPenyesuaianSaldo";
 import { ModalTransfer } from "@/components/modals/ModalTransfer";
 import { ModalVoiceInput } from "@/components/modals/ModalVoiceInput";
+import { ReportView } from "@/components/reports/ReportView";
+
 import { ModalScanNota } from "@/components/modals/ModalScanNota";
 import { ModalInputManual } from "@/components/modals/ModalInputManual";
 import { ParsedTransaction } from "@/lib/aiParser";
@@ -73,6 +75,8 @@ export default function Home() {
           <RecentTransactions transactions={transactions} />
         </div>
       )}
+      {activeTab === "laporan" && <ReportView />}
+
 
       <ModalTambahDompet
         isOpen={isTambahDompetOpen}
