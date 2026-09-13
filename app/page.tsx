@@ -18,6 +18,8 @@ import { RealityCheckView } from "@/components/reality/RealityCheckView";
 import { ModalScanNota } from "@/components/modals/ModalScanNota";
 import { ModalInputManual } from "@/components/modals/ModalInputManual";
 import { ParsedTransaction } from "@/lib/aiParser";
+import { ModalEditTransaksi } from "@/components/modals/ModalEditTransaksi";
+
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<TabType>("beranda");
@@ -39,8 +41,39 @@ export default function Home() {
   const [isVoiceOpen, setIsVoiceOpen] = useState(false);
   const [isScanOpen, setIsScanOpen] = useState(false);
   const [isManualOpen, setIsManualOpen] = useState(false);
+  const [selectedTxForEdit, setSelectedTxForEdit] = useState<TransactionItem | null>(null);
 
   const totalSaldo = dompets.reduce((acc, curr) => acc + curr.balance, 0);
+
+  const handleSaveEdit = (updated: TransactionItem, original: TransactionItem) => {
+    setDompets((prev) =>
+      prev.map((d) => {
+        let bal = d.balance;
+        if (d.name === original.dompetName) {
+          bal += original.type === "expense" ? original.amount : -original.amount;
+        }
+        if (d.name === updated.dompetName) {
+          bal += updated.type === "income" ? updated.amount : -updated.amount;
+        }
+        return { ...d, balance: bal };
+      })
+    );
+    setTransactions((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+  };
+
+  const handleDeleteTx = (deleted: TransactionItem) => {
+    setDompets((prev) =>
+      prev.map((d) => {
+        if (d.name === deleted.dompetName) {
+          const bal = d.balance + (deleted.type === "expense" ? deleted.amount : -deleted.amount);
+          return { ...d, balance: bal };
+        }
+        return d;
+      })
+    );
+    setTransactions((prev) => prev.filter((t) => t.id !== deleted.id));
+  };
+
 
   const handleVoiceSave = (tx: ParsedTransaction) => {
     const newTx: TransactionItem = {
@@ -75,7 +108,11 @@ export default function Home() {
             onExportPdfClick={() => setIsPenyesuaianOpen(true)}
             onTelegramClick={() => setIsManualOpen(true)}
           />
-          <RecentTransactions transactions={transactions} />
+          <RecentTransactions
+            transactions={transactions}
+            onTransactionClick={(tx) => setSelectedTxForEdit(tx)}
+          />
+
         </div>
       )}
       {activeTab === "laporan" && <ReportView />}
@@ -135,6 +172,15 @@ export default function Home() {
           ]);
         }}
       />
+      <ModalEditTransaksi
+        isOpen={!!selectedTxForEdit}
+        transaction={selectedTxForEdit}
+        dompets={dompets}
+        onClose={() => setSelectedTxForEdit(null)}
+        onSave={handleSaveEdit}
+        onDelete={handleDeleteTx}
+      />
+
 
       <BottomNav activeTab={activeTab} setActiveTab={handleTabChange} />
     </div>

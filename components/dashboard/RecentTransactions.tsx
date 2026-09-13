@@ -28,7 +28,9 @@ export interface TransactionItem {
 interface RecentTransactionsProps {
   transactions: TransactionItem[];
   onViewAll?: () => void;
+  onTransactionClick?: (tx: TransactionItem) => void;
 }
+
 
 const categoryIcons: Record<string, LucideIcon> = {
   makanan: Utensils,
@@ -42,6 +44,7 @@ const categoryIcons: Record<string, LucideIcon> = {
 export function RecentTransactions({
   transactions,
   onViewAll,
+  onTransactionClick,
 }: RecentTransactionsProps) {
   const [hideRecent, setHideRecent] = useState(false);
 
@@ -97,7 +100,8 @@ export function RecentTransactions({
             return (
               <div
                 key={tx.id}
-                className="flex items-center justify-between p-3 rounded-xl bg-[#131823] border border-gray-800/80 hover:border-gray-700 transition-all"
+                onClick={() => onTransactionClick?.(tx)}
+                className="flex items-center justify-between p-3 rounded-xl bg-[#131823] border border-gray-800/80 hover:border-gray-700 cursor-pointer hover:bg-[#131823]/80 active:scale-[0.99] transition-all"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-gray-800/80 flex items-center justify-center text-gray-300">

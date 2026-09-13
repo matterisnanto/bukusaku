@@ -5,7 +5,10 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, Plus, Search, ShoppingBag } from "lucide-react";
 import { ModalInputManual } from "@/components/modals/ModalInputManual";
+import { ModalEditTransaksi } from "@/components/modals/ModalEditTransaksi";
 import { DompetItem } from "@/components/dashboard/DompetSlider";
+import { TransactionItem } from "@/components/dashboard/RecentTransactions";
+
 
 function RiwayatContent() {
   const searchParams = useSearchParams();
@@ -13,15 +16,17 @@ function RiwayatContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [hideAmount, setHideAmount] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedTx, setSelectedTx] = useState<TransactionItem | null>(null);
 
   const dompets: DompetItem[] = [
     { id: "1", name: "BCA Utama", balance: 8500000, type: "bank", color: "#3B82F6" },
   ];
 
-  const [txs, setTxs] = useState([
-    { id: "1", category: "makanan", note: "Makan Siang", amount: 45000, type: "expense", date: "Hari ini" },
-    { id: "2", category: "gaji", note: "Freelance", amount: 3500000, type: "income", date: "Kemarin" },
+  const [txs, setTxs] = useState<TransactionItem[]>([
+    { id: "1", category: "makanan", note: "Makan Siang", dompetName: "BCA Utama", amount: 45000, type: "expense", date: "Hari ini" },
+    { id: "2", category: "gaji", note: "Freelance", dompetName: "BCA Utama", amount: 3500000, type: "income", date: "Kemarin" },
   ]);
+
 
   const filtered = txs.filter((t) => {
     const matchType = filterType === "semua" || (filterType === "pemasukan" && t.type === "income") || (filterType === "pengeluaran" && t.type === "expense");
@@ -81,14 +86,18 @@ function RiwayatContent() {
       ) : (
         <div className="space-y-2 mt-2">
           {filtered.map((t) => (
-            <div key={t.id} className="flex items-center justify-between p-3.5 rounded-xl bg-[#131823] border border-gray-800">
+            <div
+              key={t.id}
+              onClick={() => setSelectedTx(t)}
+              className="flex items-center justify-between p-3.5 rounded-xl bg-[#131823] border border-gray-800 cursor-pointer hover:bg-[#131823]/80 active:scale-[0.99] transition-all"
+            >
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-gray-800/80 flex items-center justify-center text-gray-300">
                   <ShoppingBag className="w-4 h-4" />
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-white">{t.note}</p>
-                  <p className="text-[10px] text-gray-400">{t.date}</p>
+                  <p className="text-[10px] text-gray-400">{t.dompetName} • {t.date}</p>
                 </div>
               </div>
               <div className="text-right">
@@ -107,11 +116,33 @@ function RiwayatContent() {
         onClose={() => setIsModalOpen(false)}
         onSave={(data) => {
           setTxs((prev) => [
-            { id: Date.now().toString(), category: data.category, note: data.note || "Transaksi", amount: data.amount, type: data.type, date: "Hari ini" },
+            {
+              id: Date.now().toString(),
+              category: data.category,
+              note: data.note || "Transaksi",
+              dompetName: dompets[0]?.name || "BCA Utama",
+              amount: data.amount,
+              type: data.type,
+              date: "Hari ini",
+            },
             ...prev,
           ]);
         }}
       />
+
+      <ModalEditTransaksi
+        isOpen={!!selectedTx}
+        transaction={selectedTx}
+        dompets={dompets}
+        onClose={() => setSelectedTx(null)}
+        onSave={(updated) => {
+          setTxs((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+        }}
+        onDelete={(deleted) => {
+          setTxs((prev) => prev.filter((t) => t.id !== deleted.id));
+        }}
+      />
+
     </div>
   );
 }
