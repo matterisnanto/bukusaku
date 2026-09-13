@@ -1,0 +1,109 @@
+"use client";
+
+import React from "react";
+import {
+  ShoppingBag,
+  Utensils,
+  Car,
+  DollarSign,
+  TrendingUp,
+  HelpCircle,
+  LucideIcon,
+} from "lucide-react";
+
+export interface TransactionItem {
+  id: string;
+  category: string;
+  note: string;
+  dompetName: string;
+  amount: number;
+  type: "income" | "expense" | "transfer" | "adjustment";
+  date: string;
+}
+
+interface RecentTransactionsProps {
+  transactions: TransactionItem[];
+  onViewAll?: () => void;
+}
+
+const categoryIcons: Record<string, LucideIcon> = {
+  makanan: Utensils,
+  kuliner: Utensils,
+  belanja: ShoppingBag,
+  transport: Car,
+  gaji: DollarSign,
+  investasi: TrendingUp,
+};
+
+export function RecentTransactions({
+  transactions,
+  onViewAll,
+}: RecentTransactionsProps) {
+  const formatCurrency = (val: number) => {
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(val);
+  };
+
+  return (
+    <div className="space-y-2.5">
+      <div className="flex items-center justify-between">
+        <h3 className="text-xs font-semibold text-gray-300">Transaksi Terbaru</h3>
+        <button
+          onClick={onViewAll}
+          className="text-[11px] font-medium text-[#6C5CE7] hover:underline"
+        >
+          Lihat Semua
+        </button>
+      </div>
+
+      {transactions.length === 0 ? (
+        <div className="p-5 rounded-xl bg-[#131823] border border-gray-800/80 text-center">
+          <p className="text-xs text-gray-400">Belum ada transaksi.</p>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {transactions.map((tx) => {
+            const Icon =
+              categoryIcons[tx.category.toLowerCase()] || HelpCircle;
+            const isIncome = tx.type === "income";
+
+            return (
+              <div
+                key={tx.id}
+                className="flex items-center justify-between p-3 rounded-xl bg-[#131823] border border-gray-800/80 hover:border-gray-700 transition-all"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-gray-800/80 flex items-center justify-center text-gray-300">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-white leading-tight">
+                      {tx.note || tx.category}
+                    </p>
+                    <p className="text-[10px] text-gray-400 mt-0.5">
+                      {tx.dompetName} • {tx.date}
+                    </p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p
+                    className={`text-xs font-bold ${
+                      isIncome ? "text-[#10B981]" : "text-[#EF4444]"
+                    }`}
+                  >
+                    {isIncome ? "+" : "-"}
+                    {formatCurrency(tx.amount)}
+                  </p>
+                  <p className="text-[10px] text-gray-400 capitalize">{tx.category}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

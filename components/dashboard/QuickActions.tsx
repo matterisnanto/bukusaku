@@ -1,0 +1,76 @@
+"use client";
+
+import React from "react";
+import { ArrowLeftRight, FileText, Send, ScanLine } from "lucide-react";
+
+interface QuickActionsProps {
+  onTransferClick: () => void;
+  onScanClick: () => void;
+  onExportPdfClick: () => void;
+  onTelegramClick: () => void;
+}
+
+export function QuickActions({
+  onTransferClick,
+  onScanClick,
+  onExportPdfClick,
+  onTelegramClick,
+}: QuickActionsProps) {
+  const actions = [
+    {
+      id: "transfer",
+      label: "Transfer",
+      icon: ArrowLeftRight,
+      color: "bg-[#6C5CE7]/10 text-[#6C5CE7] border-[#6C5CE7]/20",
+      onClick: onTransferClick,
+    },
+    {
+      id: "scan",
+      label: "Scan Struk",
+      icon: ScanLine,
+      color: "bg-[#10B981]/10 text-[#10B981] border-[#10B981]/20",
+      onClick: onScanClick,
+    },
+    {
+      id: "pdf",
+      label: "Cetak PDF",
+      icon: FileText,
+      color: "bg-amber-500/10 text-amber-500 border-amber-500/20",
+      onClick: onExportPdfClick,
+    },
+    {
+      id: "telegram",
+      label: "Telegram",
+      icon: Send,
+      color: "bg-sky-500/10 text-sky-400 border-sky-500/20",
+      onClick: onTelegramClick,
+    },
+  ];
+
+  return (
+    <div className="space-y-2">
+      <h3 className="text-xs font-semibold text-gray-300">Aksi Cepat</h3>
+      <div className="grid grid-cols-4 gap-2.5">
+        {actions.map((act) => {
+          const Icon = act.icon;
+          return (
+            <button
+              key={act.id}
+              onClick={act.onClick}
+              className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#131823] border border-gray-800/80 hover:border-gray-700 transition-all group focus:outline-none"
+            >
+              <div
+                className={`w-10 h-10 rounded-xl flex items-center justify-center mb-1.5 border transition-transform group-hover:scale-105 ${act.color}`}
+              >
+                <Icon className="w-5 h-5" />
+              </div>
+              <span className="text-[11px] font-medium text-gray-300 truncate w-full text-center">
+                {act.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

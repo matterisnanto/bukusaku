@@ -2,84 +2,79 @@
 
 import { useState } from "react";
 import { BottomNav, TabType } from "@/components/layout/BottomNav";
-import { Mic, Plus, Wallet, Sparkles } from "lucide-react";
+import { HeaderSaldo } from "@/components/dashboard/HeaderSaldo";
+import { DompetSlider, DompetItem } from "@/components/dashboard/DompetSlider";
+import { QuickActions } from "@/components/dashboard/QuickActions";
+import { RecentTransactions, TransactionItem } from "@/components/dashboard/RecentTransactions";
+import { ModalTambahDompet } from "@/components/modals/ModalTambahDompet";
+import { ModalPenyesuaianSaldo } from "@/components/modals/ModalPenyesuaianSaldo";
+import { ModalTransfer } from "@/components/modals/ModalTransfer";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<TabType>("beranda");
+  const [dompets, setDompets] = useState<DompetItem[]>([
+    { id: "1", name: "BCA Utama", balance: 8500000, type: "bank", color: "#3B82F6" },
+    { id: "2", name: "Kas Tunai", balance: 1200000, type: "cash", color: "#10B981" },
+    { id: "3", name: "GoPay / OVO", balance: 2800000, type: "ewallet", color: "#6C5CE7" },
+  ]);
+
+  const [transactions] = useState<TransactionItem[]>([
+    { id: "tx-1", category: "makanan", note: "Makan Siang Resto", dompetName: "GoPay / OVO", amount: 45000, type: "expense", date: "Hari ini, 12:30" },
+    { id: "tx-2", category: "gaji", note: "Project Freelance Web", dompetName: "BCA Utama", amount: 3500000, type: "income", date: "Kemarin, 16:00" },
+    { id: "tx-3", category: "transport", note: "Bensin & Parkir", dompetName: "Kas Tunai", amount: 35000, type: "expense", date: "11 Sep, 09:15" },
+  ]);
+
+  const [isTambahDompetOpen, setIsTambahDompetOpen] = useState(false);
+  const [isPenyesuaianOpen, setIsPenyesuaianOpen] = useState(false);
+  const [isTransferOpen, setIsTransferOpen] = useState(false);
+
+  const totalSaldo = dompets.reduce((acc, curr) => acc + curr.balance, 0);
+
+  const handleAddDompet = (newDompet: { name: string; balance: number; color: string }) => {
+    setDompets((prev) => [
+      ...prev,
+      { id: Date.now().toString(), name: newDompet.name, balance: newDompet.balance, type: "bank", color: newDompet.color },
+    ]);
+  };
+
+  const handleTransfer = (data: { fromWalletId: string; toWalletId: string; amount: number; adminFee: number }) => {
+    setDompets((prev) =>
+      prev.map((d) => {
+        if (d.id === data.fromWalletId) return { ...d, balance: d.balance - data.amount - data.adminFee };
+        if (d.id === data.toWalletId) return { ...d, balance: d.balance + data.amount };
+        return d;
+      })
+    );
+  };
+
+  const handleAdjustment = (data: { dompetId: string; actualBalance: number }) => {
+    setDompets((prev) =>
+      prev.map((d) => (d.id === data.dompetId ? { ...d, balance: data.actualBalance } : d))
+    );
+  };
 
   return (
     <div className="flex flex-col flex-1 w-full min-h-screen text-white">
       {activeTab === "beranda" && (
-        <div className="flex-1 px-4 py-6 space-y-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs text-gray-400">Selamat Datang,</p>
-              <h1 className="text-lg font-bold text-white">Catat-in App</h1>
-            </div>
-            <div className="w-10 h-10 rounded-full bg-[#131823] border border-gray-800 flex items-center justify-center text-sm font-semibold text-[#6C5CE7]">
-              CI
-            </div>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-[#131823] border border-gray-800 relative overflow-hidden">
-            <p className="text-xs text-gray-400 font-medium">Total Saldo Aktif</p>
-            <h2 className="text-2xl font-bold mt-1 tracking-tight text-white">
-              Rp 12.500.000
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3">
-            <button className="flex flex-col items-center p-3 rounded-xl bg-[#131823] border border-gray-800">
-              <div className="w-10 h-10 rounded-full bg-[#6C5CE7]/10 flex items-center justify-center text-[#6C5CE7] mb-2">
-                <Plus className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-medium text-gray-300">Catat</span>
-            </button>
-            <button className="flex flex-col items-center p-3 rounded-xl bg-[#131823] border border-gray-800">
-              <div className="w-10 h-10 rounded-full bg-[#10B981]/10 flex items-center justify-center text-[#10B981] mb-2">
-                <Wallet className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-medium text-gray-300">Transfer</span>
-            </button>
-            <button className="flex flex-col items-center p-3 rounded-xl bg-[#131823] border border-gray-800">
-              <div className="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-500 mb-2">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-medium text-gray-300">Scan</span>
-            </button>
-          </div>
+        <div className="flex-1 px-4 py-5 space-y-6">
+          <HeaderSaldo totalSaldo={totalSaldo} pemasukan={5200000} pengeluaran={2450000} />
+          <DompetSlider dompetList={dompets} onAddDompet={() => setIsTambahDompetOpen(true)} />
+          <QuickActions
+            onTransferClick={() => setIsTransferOpen(true)}
+            onScanClick={() => setActiveTab("suara")}
+            onExportPdfClick={() => setIsPenyesuaianOpen(true)}
+            onTelegramClick={() => {}}
+          />
+          <RecentTransactions transactions={transactions} />
         </div>
       )}
 
-      {activeTab === "laporan" && (
-        <div className="flex-1 px-4 py-6">
-          <h1 className="text-lg font-bold">Laporan Keuangan</h1>
-        </div>
-      )}
-
-      {activeTab === "suara" && (
-        <div className="flex-1 px-4 py-6 flex flex-col items-center justify-center text-center">
-          <div className="w-20 h-20 rounded-full bg-[#6C5CE7]/20 border-2 border-[#6C5CE7] flex items-center justify-center mb-4">
-            <Mic className="w-10 h-10 text-[#6C5CE7]" />
-          </div>
-          <h2 className="text-lg font-bold">Pencatatan Suara AI</h2>
-        </div>
-      )}
-
-      {activeTab === "analisis" && (
-        <div className="flex-1 px-4 py-6">
-          <h1 className="text-lg font-bold">Analisis Finansial AI</h1>
-        </div>
-      )}
-
-      {activeTab === "realita" && (
-        <div className="flex-1 px-4 py-6">
-          <h1 className="text-lg font-bold">Reality Check</h1>
-        </div>
-      )}
-
+      <ModalTambahDompet isOpen={isTambahDompetOpen} onClose={() => setIsTambahDompetOpen(false)} onSave={handleAddDompet} />
+      <ModalPenyesuaianSaldo isOpen={isPenyesuaianOpen} dompets={dompets} onClose={() => setIsPenyesuaianOpen(false)} onSave={handleAdjustment} />
+      <ModalTransfer isOpen={isTransferOpen} dompets={dompets} onClose={() => setIsTransferOpen(false)} onTransfer={handleTransfer} />
       <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} />
     </div>
   );
 }
+
 
