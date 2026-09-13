@@ -1,0 +1,68 @@
+# Rules & Guidelines for Building BukuSaku Web App
+
+## 1. Project Overview & Architecture
+
+- **Project**: BukuSaku (AI-Powered Voice Financial Bookkeeping Web Application).
+- **Core Concept**: Aplikasi pembukuan keuangan pribadi & UMKM berbasis AI dengan fitur pencatatan suara (voice command), scan nota (OCR), manajemen multi-dompet, laporan alur kas, analisis finansial AI, dan kalkulator gaya hidup (Reality Check).
+- **Tech Stack**:
+  - **Framework**: Next.js (App Router, React 18+, TypeScript).
+  - **Styling**: Tailwind CSS, Lucide React Icons, Framer Motion.
+  - **Database & Auth**: Supabase (PostgreSQL, Storage for receipts, Auth).
+  - **Charts & Data**: Recharts atau Chart.js.
+  - **AI Services**: Web Speech API / OpenAI Whisper (Audio-to-Text), Gemini API / GPT-4o-mini (Structured Parsing & OCR Vision).
+
+## 2. Design System & UI Standards
+
+- **Theme**: Dark Mode secara bawaan (Default Dark Theme).
+- **Color Palette**:
+  - Background Utama: `#0B0E14`
+  - Container / Card: `#131823`
+  - Aksen Utama (Primary Accent): `#6C5CE7` (Ungu Khas BukuSaku)
+  - Teks Utama: `#FFFFFF`
+  - Teks Sekunder: `#9CA3AF`
+  - Status Pemasukan: `#10B981` (Hijau)
+  - Status Pengeluaran: `#EF4444` (Merah)
+  - Border / Divider: `#1F2937`
+- **Layout Structure**:
+  - Tampilan responsif berpendekatan _Mobile-First Layout_ (Maksimal `max-w-md` di desktop).
+  - **Bottom Navigation Bar (5 Menu Utama)**:
+    1. **Beranda**: Ringkasan total saldo, kartu dompet, transaksi terbaru, tombol pintas.
+    2. **Laporan**: Visualisasi grafik alur kas (pemasukan vs pengeluaran) & ekspor laporan.
+    3. **Mic / Suara (Floating Middle Button)**: Tombol melayang di tengah untuk modal catat suara AI.
+    4. **Analisis**: Insight & peringatan kesehatan keuangan otomatis dari AI.
+    5. **Realita**: Kalkulator finansial & audit kebiasaan (Reality Check).
+
+## 3. Core Features Specification
+
+1. **Beranda & Dashboard**:
+   - Total Saldo (gabungan seluruh dompet), Pemasukan, dan Pengeluaran bulanan.
+   - Multi-Dompet (Tambah dompet kustom: Nama, Saldo Awal, Ikon, Warna).
+   - Pantauan Anggaran (Budgeting) & Target Tabungan.
+   - Akses Cepat: Transfer Antar Dompet, Scan Struk, Cetak PDF/Excel.
+2. **Kelola Saldo & Transaksi**:
+   - **Penyesuaian Saldo**: Sinkronisasi saldo fisik dengan digital (otomatis buat transaksi rekonsiliasi).
+   - **Transfer Antar Dompet**: Catat perpindahan dana lengkap dengan biaya admin & catatan.
+3. **Catat Suara & OCR AI**:
+   - Ekstraksi ucapan (misal: _"Jual nasi bungkus 15 ribu"_) menjadi format JSON terstruktur (`type`, `amount`, `category`, `note`, `wallet_id`).
+   - Ekstraksi foto nota belanja menggunakan Vision AI.
+4. **Analisis AI & Reality Check**:
+   - Notifikasi otomatis saat pengeluaran melampaui rata-rata harian/mingguan.
+   - Kalkulator gaya hidup: _Jebakan Langganan_, _Realita Gaji_, _Biaya Rokok/Kopi_, _Split Bill_.
+
+## 4. Coding Standards & Best Practices
+
+- Simpan komponen UI secara modular di folder `@/components/` (misal: `components/ui/`, `components/dashboard/`, `components/modals/`).
+- Gunakan TypeScript Strict Mode (hindari penggunaan `any`).
+- Setiap panggilan API atau operasi asynchronous wajib memiliki _loading state_ (skeleton/spinner) dan _error handling_ yang jelas.
+- Buat file helper Supabase di `@/lib/supabase.ts`.
+
+## 5. Version Control Workflow (Git & GitHub Automation)
+
+- Setiap kali Anda selesai membuat, mengubah, atau memperbarui suatu fitur dan telah memastikan kode bebas error (`npm run build` atau `npm run lint` berhasil):
+  1. Jalankan `git add .` di terminal.
+  2. Buat commit menggunakan format _Conventional Commits_, contoh:
+     - `feat: tambah komponen bottom navigation 5 menu`
+     - `feat: integrasi fitur penyesuaian saldo dompet`
+     - `fix: perbaiki kalkulasi total saldo pada beranda`
+  3. Jalankan `git push origin main`.
+- Sertakan catatan singkat mengenai hash/pesan commit tersebut di akhir setiap balasan Anda kepada pengguna.
