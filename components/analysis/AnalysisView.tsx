@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { Sparkles, AlertTriangle, TrendingUp, Bell, CheckCircle2, ShieldCheck } from "lucide-react";
+import { Sparkles, AlertTriangle, Bell, CheckCircle2, ShieldCheck } from "lucide-react";
+
 
 export function AnalysisView() {
   const alerts = [

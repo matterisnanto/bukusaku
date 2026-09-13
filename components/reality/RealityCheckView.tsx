@@ -10,16 +10,17 @@ export function RealityCheckView() {
   const jajan1Tahun = jajanHarian * 365;
   const jajan5Tahun = jajanHarian * 365 * 5;
 
-  const [gajiBulanan, setGajiBulanan] = useState(6000000);
-  const [jamKerjaPerHari, setJamKerjaPerHari] = useState(8);
-  const gajiPerJam = Math.round(gajiBulanan / (22 * (jamKerjaPerHari || 1)));
+  const gajiBulanan = 6000000;
+  const jamKerjaPerHari = 8;
+  const gajiPerJam = Math.round(gajiBulanan / (22 * jamKerjaPerHari));
 
   const [screenTime, setScreenTime] = useState(6);
   const tahunHabis = ((screenTime / 24) * 70).toFixed(1);
 
-  const [totalBill, setTotalBill] = useState(250000);
-  const [orang, setOrang] = useState(4);
-  const perOrang = Math.round(totalBill / (orang || 1));
+  const totalBill = 250000;
+  const orang = 4;
+  const perOrang = Math.round(totalBill / orang);
+
 
   return (
     <div className="flex-1 px-4 py-5 space-y-5 text-white">

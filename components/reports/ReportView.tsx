@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import { CashflowChart } from "./CashflowChart";
-import { FileDown, ExternalLink, TrendingUp, TrendingDown } from "lucide-react";
+import { FileDown, TrendingUp } from "lucide-react";
+
 
 const categoryBreakdown = [
   { name: "Makanan & Minuman", amount: 1250000, percentage: 45, color: "#6C5CE7" },

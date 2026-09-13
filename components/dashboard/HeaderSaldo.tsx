@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+
 
 import React, { useState } from "react";
 import { Eye, EyeOff, ArrowDownLeft, ArrowUpRight, CheckCircle2 } from "lucide-react";
@@ -34,11 +36,15 @@ export function HeaderSaldo({
           <p className="text-xs text-gray-400">Selamat Datang,</p>
           <h1 className="text-base font-bold text-white tracking-tight">{userName}</h1>
         </div>
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#10B981]/10 border border-[#10B981]/20 text-[11px] font-medium text-[#10B981]">
+        <Link
+          href="/pengaturan"
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#10B981]/10 border border-[#10B981]/20 text-[11px] font-medium text-[#10B981] hover:border-[#10B981]/50 transition-colors"
+        >
           <CheckCircle2 className="w-3.5 h-3.5" />
           <span>Tersinkron</span>
-        </div>
+        </Link>
       </div>
+
 
       {/* Main Balance Card */}
       <div className="p-5 rounded-2xl bg-gradient-to-br from-[#131823] to-[#1B2232] border border-gray-800/80 shadow-xl relative overflow-hidden">
