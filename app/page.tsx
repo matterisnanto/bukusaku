@@ -9,6 +9,10 @@ import { RecentTransactions, TransactionItem } from "@/components/dashboard/Rece
 import { ModalTambahDompet } from "@/components/modals/ModalTambahDompet";
 import { ModalPenyesuaianSaldo } from "@/components/modals/ModalPenyesuaianSaldo";
 import { ModalTransfer } from "@/components/modals/ModalTransfer";
+import { ModalVoiceInput } from "@/components/modals/ModalVoiceInput";
+import { ModalScanNota } from "@/components/modals/ModalScanNota";
+import { ModalInputManual } from "@/components/modals/ModalInputManual";
+import { ParsedTransaction } from "@/lib/aiParser";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<TabType>("beranda");
@@ -18,7 +22,7 @@ export default function Home() {
     { id: "3", name: "GoPay / OVO", balance: 2800000, type: "ewallet", color: "#6C5CE7" },
   ]);
 
-  const [transactions] = useState<TransactionItem[]>([
+  const [transactions, setTransactions] = useState<TransactionItem[]>([
     { id: "tx-1", category: "makanan", note: "Makan Siang Resto", dompetName: "GoPay / OVO", amount: 45000, type: "expense", date: "Hari ini, 12:30" },
     { id: "tx-2", category: "gaji", note: "Project Freelance Web", dompetName: "BCA Utama", amount: 3500000, type: "income", date: "Kemarin, 16:00" },
     { id: "tx-3", category: "transport", note: "Bensin & Parkir", dompetName: "Kas Tunai", amount: 35000, type: "expense", date: "11 Sep, 09:15" },
@@ -27,30 +31,31 @@ export default function Home() {
   const [isTambahDompetOpen, setIsTambahDompetOpen] = useState(false);
   const [isPenyesuaianOpen, setIsPenyesuaianOpen] = useState(false);
   const [isTransferOpen, setIsTransferOpen] = useState(false);
+  const [isVoiceOpen, setIsVoiceOpen] = useState(false);
+  const [isScanOpen, setIsScanOpen] = useState(false);
+  const [isManualOpen, setIsManualOpen] = useState(false);
 
   const totalSaldo = dompets.reduce((acc, curr) => acc + curr.balance, 0);
 
-  const handleAddDompet = (newDompet: { name: string; balance: number; color: string }) => {
-    setDompets((prev) => [
-      ...prev,
-      { id: Date.now().toString(), name: newDompet.name, balance: newDompet.balance, type: "bank", color: newDompet.color },
-    ]);
+  const handleVoiceSave = (tx: ParsedTransaction) => {
+    const newTx: TransactionItem = {
+      id: Date.now().toString(),
+      category: tx.category,
+      note: tx.note,
+      dompetName: tx.walletName || "Kas Tunai",
+      amount: tx.amount,
+      type: tx.type,
+      date: "Baru saja",
+    };
+    setTransactions((prev) => [newTx, ...prev]);
   };
 
-  const handleTransfer = (data: { fromWalletId: string; toWalletId: string; amount: number; adminFee: number }) => {
-    setDompets((prev) =>
-      prev.map((d) => {
-        if (d.id === data.fromWalletId) return { ...d, balance: d.balance - data.amount - data.adminFee };
-        if (d.id === data.toWalletId) return { ...d, balance: d.balance + data.amount };
-        return d;
-      })
-    );
-  };
-
-  const handleAdjustment = (data: { dompetId: string; actualBalance: number }) => {
-    setDompets((prev) =>
-      prev.map((d) => (d.id === data.dompetId ? { ...d, balance: data.actualBalance } : d))
-    );
+  const handleTabChange = (tab: TabType) => {
+    if (tab === "suara") {
+      setIsVoiceOpen(true);
+    } else {
+      setActiveTab(tab);
+    }
   };
 
   return (
@@ -61,20 +66,70 @@ export default function Home() {
           <DompetSlider dompetList={dompets} onAddDompet={() => setIsTambahDompetOpen(true)} />
           <QuickActions
             onTransferClick={() => setIsTransferOpen(true)}
-            onScanClick={() => setActiveTab("suara")}
+            onScanClick={() => setIsScanOpen(true)}
             onExportPdfClick={() => setIsPenyesuaianOpen(true)}
-            onTelegramClick={() => {}}
+            onTelegramClick={() => setIsManualOpen(true)}
           />
           <RecentTransactions transactions={transactions} />
         </div>
       )}
 
-      <ModalTambahDompet isOpen={isTambahDompetOpen} onClose={() => setIsTambahDompetOpen(false)} onSave={handleAddDompet} />
-      <ModalPenyesuaianSaldo isOpen={isPenyesuaianOpen} dompets={dompets} onClose={() => setIsPenyesuaianOpen(false)} onSave={handleAdjustment} />
-      <ModalTransfer isOpen={isTransferOpen} dompets={dompets} onClose={() => setIsTransferOpen(false)} onTransfer={handleTransfer} />
-      <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} />
+      <ModalTambahDompet
+        isOpen={isTambahDompetOpen}
+        onClose={() => setIsTambahDompetOpen(false)}
+        onSave={(data) => {
+          setDompets((prev) => [...prev, { id: Date.now().toString(), name: data.name, balance: data.balance, type: "bank", color: data.color }]);
+        }}
+      />
+      <ModalPenyesuaianSaldo
+        isOpen={isPenyesuaianOpen}
+        dompets={dompets}
+        onClose={() => setIsPenyesuaianOpen(false)}
+        onSave={(data) => {
+          setDompets((prev) => prev.map((d) => (d.id === data.dompetId ? { ...d, balance: data.actualBalance } : d)));
+        }}
+      />
+      <ModalTransfer
+        isOpen={isTransferOpen}
+        dompets={dompets}
+        onClose={() => setIsTransferOpen(false)}
+        onTransfer={(data) => {
+          setDompets((prev) =>
+            prev.map((d) => {
+              if (d.id === data.fromWalletId) return { ...d, balance: d.balance - data.amount - data.adminFee };
+              if (d.id === data.toWalletId) return { ...d, balance: d.balance + data.amount };
+              return d;
+            })
+          );
+        }}
+      />
+      <ModalVoiceInput isOpen={isVoiceOpen} onClose={() => setIsVoiceOpen(false)} onSaveTransaction={handleVoiceSave} />
+      <ModalScanNota isOpen={isScanOpen} onClose={() => setIsScanOpen(false)} onSaveTransaction={handleVoiceSave} />
+      <ModalInputManual
+        isOpen={isManualOpen}
+        dompets={dompets}
+        onClose={() => setIsManualOpen(false)}
+        onSave={(tx) => {
+          const dompet = dompets.find((d) => d.id === tx.dompetId);
+          setTransactions((prev) => [
+            {
+              id: Date.now().toString(),
+              category: tx.category,
+              note: tx.note || tx.category,
+              dompetName: dompet ? dompet.name : "Dompet",
+              amount: tx.amount,
+              type: tx.type,
+              date: "Baru saja",
+            },
+            ...prev,
+          ]);
+        }}
+      />
+
+      <BottomNav activeTab={activeTab} setActiveTab={handleTabChange} />
     </div>
   );
 }
+
 
 
