@@ -120,102 +120,246 @@ export default function PengaturanPage() {
           <ChevronRight className="w-5 h-5 text-white/70" />
         </Link>
 
-      <div className="p-4 rounded-2xl bg-[#131823] border border-gray-800 space-y-3">
-        <div className="flex items-center gap-2">
-          <DollarSign className="w-4 h-4 text-[#6C5CE7]" />
-          <h3 className="text-xs font-bold text-white">Mata Uang</h3>
-        </div>
-        <div className="grid grid-cols-3 gap-2">
-          {["IDR", "USD", "MYR"].map((curr) => (
-            <button
-              key={curr}
-              onClick={() => setCurrency(curr)}
-              className={`py-2 rounded-xl text-xs font-semibold border ${
-                currency === curr ? "bg-[#6C5CE7] border-[#6C5CE7] text-white" : "bg-[#0B0E14] border-gray-800 text-gray-400"
-              }`}
-            >
-              {curr}
-            </button>
-          ))}
-        </div>
-      </div>
+        {/* Seksi AKUN & PROFIL */}
+        <SettingSection title="Akun & Profil">
+          <SettingItem 
+            icon={Mail} 
+            title="Sinkronisasi Awan" 
+            subtitle="user@bukusaku.app" 
+            rightElement={<span className="text-[9px] text-[#10B981] bg-[#10B981]/10 px-2 py-0.5 rounded-full">Aktif</span>}
+          />
+          <div className="h-px bg-gray-800 mx-4" />
+          <SettingItem icon={RefreshCw} title="Sinkronisasi Manual" subtitle="Paksa simpan data ke awan sekarang" />
+          <div className="h-px bg-gray-800 mx-4" />
+          <SettingItem icon={LogOut} title="Keluar / Sign Out" subtitle="Hapus sesi login dari HP ini" />
+          <div className="h-px bg-gray-800 mx-4" />
+          <SettingItem icon={User} title="Nama Profil" rightElement={<div className="flex items-center gap-2 text-gray-400 text-xs">Cline <Pencil className="w-3 h-3" /></div>} />
+          <div className="h-px bg-gray-800 mx-4" />
+          <SettingItem icon={Zap} title="Tipe Akun" rightElement={<div className="flex items-center gap-2 text-[#6C5CE7] text-xs">Pribadi <Pencil className="w-3 h-3" /></div>} />
+          <div className="h-px bg-gray-800 mx-4" />
+          <SettingItem 
+            icon={Star} 
+            title="Hapus Iklan & Fitur Pro" 
+            subtitle="Mulai dari Rp12.500/bulan" 
+            rightElement={<div className="px-2 py-1 bg-[#6C5CE7] rounded-lg text-[10px] font-bold flex items-center gap-1">PRO <ChevronRight className="w-3 h-3" /></div>} 
+          />
+        </SettingSection>
 
-      <div className="p-4 rounded-2xl bg-[#131823] border border-gray-800 space-y-4">
-        <div className="flex items-center gap-2">
-          <Shield className="w-4 h-4 text-[#6C5CE7]" />
-          <h3 className="text-xs font-bold text-white">Keamanan</h3>
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-300">Kunci PIN</span>
-          <button
-            onClick={() => setIsPinEnabled(!isPinEnabled)}
-            className={`w-10 h-5 rounded-full relative transition-colors ${isPinEnabled ? "bg-[#6C5CE7]" : "bg-gray-800"}`}
-          >
-            <span className={`w-3.5 h-3.5 rounded-full bg-white absolute top-0.5 ${isPinEnabled ? "left-5" : "left-1"}`} />
+        {/* Seksi PENGELOLAAN KEUANGAN */}
+        <SettingSection title="Pengelolaan Keuangan">
+          <SettingItem icon={Grid} title="Kelola Kategori" subtitle="Atur ikon dan nama kategori" href="#" />
+          <div className="h-px bg-gray-800 mx-4" />
+          <SettingItem icon={Wallet} title="Kelola Dompet" subtitle="Tambah atau edit dompet/rekening" href="/dompet" />
+          <div className="h-px bg-gray-800 mx-4" />
+          <SettingItem icon={Target} title="Target Tabungan" subtitle="Atur impian dan target dana" href="#" />
+          <div className="h-px bg-gray-800 mx-4" />
+          <SettingItem 
+            icon={Scale} 
+            title="Sesuaikan Saldo" 
+            subtitle="Saldo saat ini: Rp1.000.000" 
+            onClick={() => setIsPenyesuaianOpen(true)}
+            rightElement={<Pencil className="w-3.5 h-3.5 text-gray-400" />} 
+          />
+        </SettingSection>
+
+        {/* Seksi OTOMATISASI (BETA) */}
+        <SettingSection title="Otomatisasi (BETA)">
+          <div className="p-4 space-y-4">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex gap-3">
+                <div className="w-9 h-9 rounded-xl bg-gray-800/50 flex items-center justify-center shrink-0">
+                  <Bell className="w-4.5 h-4.5 text-gray-400" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold">Aktifkan auto-import dari notifikasi</p>
+                  <p className="text-[10px] text-gray-400 mt-0.5 leading-relaxed">Catat-in baca notifikasi bank/e-wallet dan buat draf transaksi otomatis.</p>
+                </div>
+              </div>
+              <Toggle active={autoImport} onToggle={() => setAutoImport(!autoImport)} />
+            </div>
+            {autoImport && (
+              <div className="pl-12 flex items-center justify-between border-t border-gray-800 pt-4">
+                <p className="text-[11px] text-gray-300 font-medium">Tampilkan notifikasi balasan saat transaksi terdeteksi</p>
+                <Toggle active={notifReply} onToggle={() => setNotifReply(!notifReply)} />
+              </div>
+            )}
+          </div>
+          <div className="h-px bg-gray-800 mx-4" />
+          <SettingItem 
+            icon={Bot} 
+            title="Hubungkan Bot Telegram" 
+            subtitle="Catat transaksi dengan mengirim chat atau foto struk ke bot" 
+            rightElement={<ChevronRight className="w-4 h-4 text-gray-600" />}
+          />
+        </SettingSection>
+
+        {/* Seksi TAMPILAN & FORMAT */}
+        <SettingSection title="Tampilan & Format">
+          <div className="p-4 space-y-4">
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-2">
+                <Moon className="w-3.5 h-3.5 text-gray-400" />
+                <p className="text-[11px] font-bold text-gray-400 uppercase">Tema Aplikasi</p>
+              </div>
+              <div className="grid grid-cols-3 gap-2 bg-[#0B0E14] p-1 rounded-xl border border-gray-800">
+                {["Sistem", "Terang", "Gelap"].map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => setTheme(t)}
+                    className={`py-2 text-[11px] font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                      theme === t ? "bg-[#6C5CE7] text-white" : "text-gray-500 hover:text-gray-300"
+                    }`}
+                  >
+                    {t === "Sistem" && <Laptop className="w-3 h-3" />}
+                    {t === "Terang" && <Sun className="w-3 h-3" />}
+                    {t === "Gelap" && <Moon className="w-3 h-3" />}
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2.5 pt-2">
+              <div className="flex items-center gap-2">
+                <Banknote className="w-3.5 h-3.5 text-gray-400" />
+                <p className="text-[11px] font-bold text-gray-400 uppercase">Mata Uang Utama</p>
+              </div>
+              <div className="grid grid-cols-3 gap-2 bg-[#0B0E14] p-1 rounded-xl border border-gray-800">
+                {["Rp", "$", "RM"].map((c) => (
+                  <button
+                    key={c}
+                    onClick={() => setCurrency(c)}
+                    className={`py-2 text-[11px] font-bold rounded-lg transition-all ${
+                      currency === c ? "bg-[#6C5CE7] text-white" : "text-gray-500 hover:text-gray-300"
+                    }`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2.5 pt-2">
+              <div className="flex items-center gap-2">
+                <Layout className="w-3.5 h-3.5 text-gray-400" />
+                <p className="text-[11px] font-bold text-gray-400 uppercase">Mode Ringkasan Widget (4x2)</p>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <button className="p-3 rounded-xl border-2 border-[#6C5CE7] bg-[#6C5CE7]/5 text-left">
+                  <p className="text-[10px] font-bold text-[#6C5CE7]">Arus Kas Hari Ini</p>
+                  <p className="text-[9px] text-gray-400 mt-1">Pemasukan vs Pengeluaran</p>
+                </button>
+                <button className="p-3 rounded-xl border border-gray-800 bg-[#0B0E14] text-left">
+                  <p className="text-[10px] font-bold text-gray-300">Saldo Kas & Dompet</p>
+                  <p className="text-[9px] text-gray-400 mt-1">Total aset cair Anda</p>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div className="h-px bg-gray-800 mx-4" />
+          <SettingItem icon={ExternalLink} title="Pasang Widget ke Homescreen" rightElement={<ChevronRight className="w-4 h-4 text-gray-600" />} />
+        </SettingSection>
+
+        {/* Seksi KEAMANAN & PRIVASI */}
+        <SettingSection title="Keamanan & Privasi">
+          <SettingItem 
+            icon={Lock} 
+            title="Buat PIN Keamanan" 
+            rightElement={<span className="text-[10px] font-bold text-gray-500">Belum diatur <ChevronRight className="w-3 h-3 inline ml-1" /></span>}
+          />
+          <div className="h-px bg-gray-800 mx-4" />
+          <div className="p-4 flex items-center justify-between">
+            <div className="flex gap-3">
+              <div className="w-9 h-9 rounded-xl bg-gray-800/50 flex items-center justify-center">
+                <Fingerprint className="w-4.5 h-4.5 text-gray-400" />
+              </div>
+              <div>
+                <p className="text-xs font-semibold">Sidik Jari / Wajah</p>
+                <p className="text-[10px] text-gray-500 mt-0.5">Aktifkan PIN terlebih dahulu</p>
+              </div>
+            </div>
+            <Toggle active={biometric} onToggle={() => {}} disabled />
+          </div>
+          <div className="h-px bg-gray-800 mx-4" />
+          <SettingItem icon={Shield} title="Kebijakan Privasi" />
+          <div className="h-px bg-gray-800 mx-4" />
+          <SettingItem icon={HelpCircle} title="Bantuan & Lapor Kendala" />
+        </SettingSection>
+
+        {/* Seksi TINGKAT LANJUT */}
+        <SettingSection title="Tingkat Lanjut">
+          <SettingItem 
+            icon={AlertTriangle} 
+            title="Reset Data Transaksi" 
+            danger 
+            onClick={() => setShowResetModal(true)}
+          />
+        </SettingSection>
+
+        {/* Banners */}
+        <div className="space-y-3 pt-4">
+          <button className="w-full p-4 rounded-2xl bg-gradient-to-br from-[#131823] to-[#0B0E14] border border-gray-800 text-left flex items-center justify-between group">
+            <div>
+              <p className="text-xs font-bold text-white">Butuh Bantuan atau Lapor Kendala?</p>
+              <p className="text-[10px] text-gray-400 mt-1">Kami siap membantu lewat WhatsApp / Telegram</p>
+            </div>
+            <ChevronRight className="w-4 h-4 text-gray-600 group-hover:text-white transition-colors" />
+          </button>
+          
+          <button className="w-full p-4 rounded-2xl bg-[#6C5CE7]/5 border border-[#6C5CE7]/20 text-left flex items-center justify-between group">
+            <div>
+              <p className="text-xs font-bold text-[#6C5CE7]">Kepo sama app kita yang lain?</p>
+              <p className="text-[10px] text-[#6C5CE7]/60 mt-1">Cek ekosistem AI produktivitas kami</p>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#6C5CE7]/40 group-hover:text-[#6C5CE7] transition-colors" />
           </button>
         </div>
-        <div className="flex items-center justify-between pt-2 border-t border-gray-800">
-          <span className="text-xs text-gray-300">Biometrik (Sidik Jari)</span>
-          <button
-            onClick={() => setIsBiometricEnabled(!isBiometricEnabled)}
-            className={`w-10 h-5 rounded-full relative transition-colors ${isBiometricEnabled ? "bg-[#6C5CE7]" : "bg-gray-800"}`}
-          >
-            <span className={`w-3.5 h-3.5 rounded-full bg-white absolute top-0.5 ${isBiometricEnabled ? "left-5" : "left-1"}`} />
-          </button>
-        </div>
+
+        <p className="text-center text-[10px] text-gray-600 py-6">
+          BukuSaku v2.4.0 (Build 2026.09.14)<br />
+          Handcrafted with ❤️ for your financial freedom.
+        </p>
       </div>
 
-      <Link
-        href="/dompet"
-        className="p-4 rounded-2xl bg-[#131823] border border-gray-800 flex items-center justify-between hover:border-gray-700 transition-colors"
-      >
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#6C5CE7]/20 flex items-center justify-center">
-            <Wallet className="w-5 h-5 text-[#6C5CE7]" />
-          </div>
-          <div>
-            <h3 className="text-xs font-bold text-white">Kelola Dompet</h3>
-            <p className="text-[11px] text-gray-400">Lihat, tambah, dan edit dompet Anda</p>
-          </div>
-        </div>
-        <ArrowLeft className="w-4 h-4 text-gray-400 rotate-180" />
-      </Link>
-
-      <div className="p-4 rounded-2xl bg-red-950/20 border border-red-900/40 space-y-3">
-        <div className="flex items-center gap-2 text-[#EF4444]">
-          <Trash2 className="w-4 h-4" />
-          <h3 className="text-xs font-bold">Tindakan Bahaya</h3>
-        </div>
-        <button
-          onClick={() => setShowDeleteModal(true)}
-          className="w-full py-2.5 rounded-xl bg-red-600/20 border border-red-600/40 text-xs font-bold text-red-400"
-        >
-          Hapus Semua Riwayat Transaksi
-        </button>
-      </div>
-
-      {showDeleteModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <div className="w-full max-w-xs rounded-2xl bg-[#131823] border border-gray-800 p-5 space-y-4 text-center">
-            <h3 className="text-sm font-bold text-white">Konfirmasi Penghapusan</h3>
-            <p className="text-xs text-gray-400">Hapus semua transaksi secara permanen?</p>
-            <div className="grid grid-cols-2 gap-2 pt-2">
-              <button onClick={() => setShowDeleteModal(false)} className="py-2 rounded-xl bg-[#0B0E14] text-xs text-gray-300">
+      {/* Reset Modal */}
+      {showResetModal && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4" onClick={() => setShowResetModal(false)}>
+          <div className="w-full max-w-xs rounded-2xl bg-[#131823] border border-gray-800 p-6 space-y-4 text-center shadow-2xl" onClick={e => e.stopPropagation()}>
+            <div className="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center mx-auto">
+              <AlertTriangle className="w-6 h-6 text-red-500" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-sm font-bold text-white">Reset Seluruh Data?</h3>
+              <p className="text-[11px] text-gray-400 leading-relaxed">Yakin ingin menghapus seluruh data transaksi secara permanen? Tindakan ini tidak bisa dibatalkan.</p>
+            </div>
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              <button onClick={() => setShowResetModal(false)} className="py-2.5 rounded-xl bg-gray-800 text-[11px] font-bold text-gray-300">
                 Batal
               </button>
               <button
                 onClick={() => {
-                  setShowDeleteModal(false);
-                  alert("Data dihapus.");
+                  setShowResetModal(false);
+                  alert("Data direset.");
                 }}
-                className="py-2 rounded-xl bg-red-600 text-xs font-bold text-white"
+                className="py-2.5 rounded-xl bg-red-600 text-[11px] font-bold text-white"
               >
-                Hapus
+                Reset Data
               </button>
             </div>
           </div>
         </div>
       )}
+
+      {/* Modal Penyesuaian Saldo */}
+      <ModalPenyesuaianSaldo 
+        isOpen={isPenyesuaianOpen} 
+        dompets={mockDompets} 
+        onClose={() => setIsPenyesuaianOpen(false)}
+        onSave={(data) => {
+          console.log("Saving balance adjustment", data);
+          setIsPenyesuaianOpen(false);
+        }}
+      />
     </div>
   );
 }
