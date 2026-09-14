@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useState } from "react";
+import Link from "next/link";
 
 import { Wallet, Plus, CreditCard, Banknote, Eye, EyeOff } from "lucide-react";
 
@@ -54,21 +55,22 @@ export function DompetSlider({ dompetList, onAddDompet }: DompetSliderProps) {
             {hideDompet ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
           </button>
         </div>
-        <button
-          onClick={onAddDompet}
+        <Link
+          href="/dompet"
           className="text-[11px] font-medium text-[#6C5CE7] hover:underline flex items-center gap-1"
         >
-          <Plus className="w-3.5 h-3.5" /> Kelola Dompet
-        </button>
+          <Plus className="w-3.5 h-3.5" /> Kelola
+        </Link>
       </div>
 
       <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-none -mx-4 px-4">
         {dompetList.map((item) => {
           const Icon = getIcon(item.type);
           return (
-            <div
+            <Link
               key={item.id}
-              className="min-w-[140px] p-3.5 rounded-xl bg-[#131823] border border-gray-800/80 shrink-0 flex flex-col justify-between space-y-3"
+              href={`/dompet/${item.id}`}
+              className="min-w-[140px] p-3.5 rounded-xl bg-[#131823] border border-gray-800/80 shrink-0 flex flex-col justify-between space-y-3 hover:border-gray-700 transition-colors"
               style={{ borderLeftColor: item.color, borderLeftWidth: "4px" }}
             >
               <div className="flex items-center justify-between">
@@ -81,7 +83,7 @@ export function DompetSlider({ dompetList, onAddDompet }: DompetSliderProps) {
                   {hideDompet ? "••••••••" : formatCurrency(item.balance)}
                 </p>
               </div>
-            </div>
+            </Link>
           );
         })}
       </div>

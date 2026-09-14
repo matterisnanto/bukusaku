@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Shield, DollarSign, Trash2, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Shield, DollarSign, Trash2, CheckCircle2, Wallet } from "lucide-react";
 
 export default function PengaturanPage() {
   const [currency, setCurrency] = useState("IDR");
@@ -78,6 +78,22 @@ export default function PengaturanPage() {
           </button>
         </div>
       </div>
+
+      <Link
+        href="/dompet"
+        className="p-4 rounded-2xl bg-[#131823] border border-gray-800 flex items-center justify-between hover:border-gray-700 transition-colors"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-[#6C5CE7]/20 flex items-center justify-center">
+            <Wallet className="w-5 h-5 text-[#6C5CE7]" />
+          </div>
+          <div>
+            <h3 className="text-xs font-bold text-white">Kelola Dompet</h3>
+            <p className="text-[11px] text-gray-400">Lihat, tambah, dan edit dompet Anda</p>
+          </div>
+        </div>
+        <ArrowLeft className="w-4 h-4 text-gray-400 rotate-180" />
+      </Link>
 
       <div className="p-4 rounded-2xl bg-red-950/20 border border-red-900/40 space-y-3">
         <div className="flex items-center gap-2 text-[#EF4444]">
