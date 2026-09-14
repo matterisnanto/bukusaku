@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Scale, AlertCircle } from "lucide-react";
+import { Scale, AlertCircle } from "lucide-react";
 import { DompetItem } from "@/components/dashboard/DompetSlider";
+import { ModalShell } from "./ModalShell";
 
 interface ModalPenyesuaianSaldoProps {
   isOpen: boolean;
@@ -27,8 +28,6 @@ export function ModalPenyesuaianSaldo({
   );
   const [actualBalanceInput, setActualBalanceInput] = useState("");
   const [note, setNote] = useState("Penyesuaian Saldo Fisik");
-
-  if (!isOpen) return null;
 
   const currentDompet = dompets.find((d) => d.id === selectedDompetId) || dompets[0];
   const systemBalance = currentDompet ? currentDompet.balance : 0;
@@ -57,16 +56,11 @@ export function ModalPenyesuaianSaldo({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="w-full max-w-sm rounded-2xl bg-[#131823] border border-gray-800 p-5 space-y-4 shadow-2xl">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Scale className="w-4 h-4 text-[#6C5CE7]" />
-            <h2 className="text-sm font-bold text-white">Penyesuaian Saldo Fisik</h2>
-          </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-white">
-            <X className="w-5 h-5" />
-          </button>
+    <ModalShell isOpen={isOpen} onClose={onClose}>
+      <div className="p-6 space-y-4">
+        <div className="flex items-center gap-2 pr-8">
+          <Scale className="w-4 h-4 text-[#6C5CE7]" />
+          <h2 className="text-sm font-bold text-white">Penyesuaian Saldo Fisik</h2>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -137,6 +131,6 @@ export function ModalPenyesuaianSaldo({
           </button>
         </form>
       </div>
-    </div>
+    </ModalShell>
   );
 }

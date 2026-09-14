@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Mic, CheckCircle2, Sparkles } from "lucide-react";
+import { Mic, CheckCircle2, Sparkles } from "lucide-react";
 import { parseVoiceText, ParsedTransaction } from "@/lib/aiParser";
+import { ModalShell } from "./ModalShell";
 
 interface ModalVoiceInputProps {
   isOpen: boolean;
@@ -15,8 +16,6 @@ export function ModalVoiceInput({ isOpen, onClose, onSaveTransaction }: ModalVoi
   const [transcript, setTranscript] = useState("");
   const [parsedResult, setParsedResult] = useState<ParsedTransaction | null>(null);
 
-  if (!isOpen) return null;
-
   const handleToggleRecord = () => {
     if (isListening) {
       setIsListening(false);
@@ -24,7 +23,6 @@ export function ModalVoiceInput({ isOpen, onClose, onSaveTransaction }: ModalVoi
     }
 
     setIsListening(true);
-    // Simulasi respons ucapan suara
     setTimeout(() => {
       const sample = "Jual nasi bungkus 15 ribu pakai kas tunai";
       setTranscript(sample);
@@ -43,16 +41,11 @@ export function ModalVoiceInput({ isOpen, onClose, onSaveTransaction }: ModalVoi
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-      <div className="w-full max-w-sm rounded-2xl bg-[#131823] border border-gray-800 p-5 space-y-4 shadow-2xl text-white">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#6C5CE7]" />
-            <h2 className="text-sm font-bold">Catat Suara AI</h2>
-          </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-white">
-            <X className="w-5 h-5" />
-          </button>
+    <ModalShell isOpen={isOpen} onClose={onClose}>
+      <div className="p-6 space-y-4 text-white">
+        <div className="flex items-center gap-2 pr-8">
+          <Sparkles className="w-4 h-4 text-[#6C5CE7]" />
+          <h2 className="text-sm font-bold">Catat Suara AI</h2>
         </div>
 
         <div className="flex flex-col items-center justify-center py-4 space-y-3">
@@ -98,6 +91,6 @@ export function ModalVoiceInput({ isOpen, onClose, onSaveTransaction }: ModalVoi
           </div>
         )}
       </div>
-    </div>
+    </ModalShell>
   );
 }

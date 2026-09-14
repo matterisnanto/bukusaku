@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, PlusCircle } from "lucide-react";
+import { PlusCircle } from "lucide-react";
 import { DompetItem } from "@/components/dashboard/DompetSlider";
+import { ModalShell } from "./ModalShell";
 
 interface ModalInputManualProps {
   isOpen: boolean;
@@ -32,8 +33,6 @@ export function ModalInputManual({
   const [dompetId, setDompetId] = useState(dompets[0]?.id || "");
   const [note, setNote] = useState("");
 
-  if (!isOpen) return null;
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const numAmount = Number(amount.replace(/\D/g, "")) || 0;
@@ -54,16 +53,11 @@ export function ModalInputManual({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-      <div className="w-full max-w-sm rounded-2xl bg-[#131823] border border-gray-800 p-5 space-y-4 shadow-2xl text-white">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <PlusCircle className="w-4 h-4 text-[#6C5CE7]" />
-            <h2 className="text-sm font-bold">Catat Transaksi Manual</h2>
-          </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-white">
-            <X className="w-5 h-5" />
-          </button>
+    <ModalShell isOpen={isOpen} onClose={onClose}>
+      <div className="p-6 space-y-4 text-white">
+        <div className="flex items-center gap-2 pr-8">
+          <PlusCircle className="w-4 h-4 text-[#6C5CE7]" />
+          <h2 className="text-sm font-bold">Catat Transaksi Manual</h2>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
@@ -149,6 +143,6 @@ export function ModalInputManual({
           </button>
         </form>
       </div>
-    </div>
+    </ModalShell>
   );
 }

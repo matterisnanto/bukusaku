@@ -93,7 +93,7 @@ export default function PengaturanPage() {
       </div>
 
       {showDeleteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
           <div className="w-full max-w-xs rounded-2xl bg-[#131823] border border-gray-800 p-5 space-y-4 text-center">
             <h3 className="text-sm font-bold text-white">Konfirmasi Penghapusan</h3>
             <p className="text-xs text-gray-400">Hapus semua transaksi secara permanen?</p>

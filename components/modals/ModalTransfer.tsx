@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, ArrowRightLeft } from "lucide-react";
+import { ArrowRightLeft } from "lucide-react";
 import { DompetItem } from "@/components/dashboard/DompetSlider";
+import { ModalShell } from "./ModalShell";
 
 interface ModalTransferProps {
   isOpen: boolean;
@@ -29,8 +30,6 @@ export function ModalTransfer({
   const [adminFee, setAdminFee] = useState(0);
   const [note, setNote] = useState("");
 
-  if (!isOpen) return null;
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const numAmount = Number(amount.replace(/\D/g, "")) || 0;
@@ -50,16 +49,11 @@ export function ModalTransfer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="w-full max-w-sm rounded-2xl bg-[#131823] border border-gray-800 p-5 space-y-4 shadow-2xl">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ArrowRightLeft className="w-4 h-4 text-[#6C5CE7]" />
-            <h2 className="text-sm font-bold text-white">Transfer Antar Dompet</h2>
-          </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-white">
-            <X className="w-5 h-5" />
-          </button>
+    <ModalShell isOpen={isOpen} onClose={onClose}>
+      <div className="p-6 space-y-4">
+        <div className="flex items-center gap-2 pr-8">
+          <ArrowRightLeft className="w-4 h-4 text-[#6C5CE7]" />
+          <h2 className="text-sm font-bold text-white">Transfer Antar Dompet</h2>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
@@ -154,6 +148,6 @@ export function ModalTransfer({
           </button>
         </form>
       </div>
-    </div>
+    </ModalShell>
   );
 }

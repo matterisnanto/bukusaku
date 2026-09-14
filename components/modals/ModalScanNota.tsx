@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Camera, Upload, CheckCircle2, ScanLine } from "lucide-react";
+import { Camera, Upload, CheckCircle2, ScanLine } from "lucide-react";
 import { parseReceiptImage, ParsedTransaction } from "@/lib/aiParser";
+import { ModalShell } from "./ModalShell";
 
 interface ModalScanNotaProps {
   isOpen: boolean;
@@ -13,8 +14,6 @@ interface ModalScanNotaProps {
 export function ModalScanNota({ isOpen, onClose, onSaveTransaction }: ModalScanNotaProps) {
   const [isScanning, setIsScanning] = useState(false);
   const [scannedResult, setScannedResult] = useState<ParsedTransaction | null>(null);
-
-  if (!isOpen) return null;
 
   const handleSimulateScan = (name: string) => {
     setIsScanning(true);
@@ -33,16 +32,11 @@ export function ModalScanNota({ isOpen, onClose, onSaveTransaction }: ModalScanN
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-      <div className="w-full max-w-sm rounded-2xl bg-[#131823] border border-gray-800 p-5 space-y-4 shadow-2xl text-white">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ScanLine className="w-4 h-4 text-[#10B981]" />
-            <h2 className="text-sm font-bold">Scan Nota Belanja (OCR)</h2>
-          </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-white">
-            <X className="w-5 h-5" />
-          </button>
+    <ModalShell isOpen={isOpen} onClose={onClose}>
+      <div className="p-6 space-y-4 text-white">
+        <div className="flex items-center gap-2 pr-8">
+          <ScanLine className="w-4 h-4 text-[#10B981]" />
+          <h2 className="text-sm font-bold">Scan Nota Belanja (OCR)</h2>
         </div>
 
         <div className="grid grid-cols-2 gap-3 py-2">
@@ -89,6 +83,6 @@ export function ModalScanNota({ isOpen, onClose, onSaveTransaction }: ModalScanN
           </div>
         )}
       </div>
-    </div>
+    </ModalShell>
   );
 }

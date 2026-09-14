@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Wallet, Landmark, CreditCard, PiggyBank, Store, DollarSign } from "lucide-react";
+import { Wallet, Landmark, CreditCard, PiggyBank, Store, DollarSign } from "lucide-react";
+import { ModalShell } from "./ModalShell";
 
 interface ModalTambahDompetProps {
   isOpen: boolean;
@@ -19,12 +20,12 @@ const iconOptions = [
 ];
 
 const colorOptions = [
-  "#6C5CE7", // Ungu
-  "#10B981", // Hijau
-  "#3B82F6", // Biru
-  "#F59E0B", // Amber
-  "#EF4444", // Merah
-  "#EC4899", // Pink
+  "#6C5CE7",
+  "#10B981",
+  "#3B82F6",
+  "#F59E0B",
+  "#EF4444",
+  "#EC4899",
 ];
 
 export function ModalTambahDompet({ isOpen, onClose, onSave }: ModalTambahDompetProps) {
@@ -32,8 +33,6 @@ export function ModalTambahDompet({ isOpen, onClose, onSave }: ModalTambahDompet
   const [balance, setBalance] = useState("");
   const [selectedIcon, setSelectedIcon] = useState("wallet");
   const [selectedColor, setSelectedColor] = useState(colorOptions[0]);
-
-  if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,14 +49,9 @@ export function ModalTambahDompet({ isOpen, onClose, onSave }: ModalTambahDompet
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="w-full max-w-sm rounded-2xl bg-[#131823] border border-gray-800 p-5 space-y-4 shadow-2xl">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-white">Tambah Dompet Baru</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-white">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+    <ModalShell isOpen={isOpen} onClose={onClose}>
+      <div className="p-6 space-y-4">
+        <h2 className="text-sm font-bold text-white pr-8">Tambah Dompet Baru</h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -132,6 +126,6 @@ export function ModalTambahDompet({ isOpen, onClose, onSave }: ModalTambahDompet
           </button>
         </form>
       </div>
-    </div>
+    </ModalShell>
   );
 }
