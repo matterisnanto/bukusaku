@@ -2,21 +2,20 @@
 
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, Plus, Search, ShoppingBag } from "lucide-react";
 import { ModalInputManual } from "@/components/modals/ModalInputManual";
-import { ModalEditTransaksi } from "@/components/modals/ModalEditTransaksi";
 import { DompetItem } from "@/components/dashboard/DompetSlider";
 import { TransactionItem } from "@/components/dashboard/RecentTransactions";
 
 
 function RiwayatContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const [filterType, setFilterType] = useState(searchParams.get("type") || "semua");
   const [searchQuery, setSearchQuery] = useState("");
   const [hideAmount, setHideAmount] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedTx, setSelectedTx] = useState<TransactionItem | null>(null);
 
   const dompets: DompetItem[] = [
     { id: "1", name: "BCA Utama", balance: 8500000, type: "bank", color: "#3B82F6" },
@@ -88,7 +87,7 @@ function RiwayatContent() {
           {filtered.map((t) => (
             <div
               key={t.id}
-              onClick={() => setSelectedTx(t)}
+              onClick={() => router.push(`/edit-transaksi/${t.id}`)}
               className="flex items-center justify-between p-3.5 rounded-xl bg-[#131823] border border-gray-800 cursor-pointer hover:bg-[#131823]/80 active:scale-[0.99] transition-all"
             >
               <div className="flex items-center gap-3">
@@ -127,19 +126,6 @@ function RiwayatContent() {
             },
             ...prev,
           ]);
-        }}
-      />
-
-      <ModalEditTransaksi
-        isOpen={!!selectedTx}
-        transaction={selectedTx}
-        dompets={dompets}
-        onClose={() => setSelectedTx(null)}
-        onSave={(updated) => {
-          setTxs((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
-        }}
-        onDelete={(deleted) => {
-          setTxs((prev) => prev.filter((t) => t.id !== deleted.id));
         }}
       />
 

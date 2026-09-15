@@ -383,7 +383,7 @@ export default function TransferPage() {
         </div>
 
         {/* Tombol Simpan Transaksi */}
-        <div className="fixed bottom-16 left-0 right-0 max-w-md mx-auto px-4 pb-3 pt-2 bg-[#0B0E14]/90 backdrop-blur-md z-20">
+        <div className="fixed bottom-5 left-0 right-0 max-w-md mx-auto px-4 pb-3 pt-2 bg-[#0B0E14]/90 backdrop-blur-md z-20">
           <button
             type="submit"
             disabled={!amount || Number(amount) <= 0 || fromId === toId}
