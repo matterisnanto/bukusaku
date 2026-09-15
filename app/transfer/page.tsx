@@ -180,9 +180,9 @@ export default function TransferPage() {
   };
 
   return (
-    <div className="flex-1 min-h-screen text-white pb-24">
+    <div className="w-full min-h-screen max-w-md mx-auto bg-[#0B0E14] text-white flex flex-col relative px-4 pt-4 pb-28">
       {/* Header Top Bar */}
-      <div className="sticky top-0 z-40 px-4 py-4 bg-[#0B0E14]/95 backdrop-blur-md border-b border-gray-800">
+      <div className="sticky top-0 z-10 py-4 bg-[#0B0E14]">
         <div className="flex items-center gap-3">
           <button
             onClick={() => router.back()}
@@ -194,7 +194,7 @@ export default function TransferPage() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="px-4 py-6 space-y-4">
+      <form onSubmit={handleSubmit} className="flex-1 space-y-4 pb-12">
         {/* Kartu Tanggal Transaksi */}
         <button
           type="button"
@@ -383,14 +383,16 @@ export default function TransferPage() {
         </div>
 
         {/* Tombol Simpan Transaksi */}
-        <button
-          type="submit"
-          disabled={!amount || Number(amount) <= 0 || fromId === toId}
-          className="w-full py-4 rounded-2xl bg-[#6C5CE7] hover:bg-[#5A4AD1] disabled:bg-gray-800 disabled:text-gray-500 text-sm font-bold text-white shadow-xl shadow-[#6C5CE7]/25 transition-all flex items-center justify-center gap-2 mt-4 active:scale-[0.99]"
-        >
-          <Check className="w-4 h-4 stroke-[3]" />
-          Simpan Transaksi
-        </button>
+        <div className="fixed bottom-16 left-0 right-0 max-w-md mx-auto px-4 pb-3 pt-2 bg-[#0B0E14]/90 backdrop-blur-md z-20">
+          <button
+            type="submit"
+            disabled={!amount || Number(amount) <= 0 || fromId === toId}
+            className="w-full py-4 rounded-2xl bg-[#6C5CE7] hover:bg-[#5A4AD1] disabled:bg-gray-800 disabled:text-gray-500 text-sm font-bold text-white shadow-xl shadow-[#6C5CE7]/25 transition-all flex items-center justify-center gap-2 active:scale-[0.99]"
+          >
+            <Check className="w-4 h-4 stroke-[3]" />
+            Simpan Transaksi
+          </button>
+        </div>
       </form>
 
       {/* Date Picker Modal */}
