@@ -40,7 +40,7 @@ export default function DetailDompetPage() {
   const fmt = (v: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(v);
   const icon = (t: DompetItem["type"]) => t === "bank" ? CreditCard : t === "cash" ? Banknote : Wallet;
 
-  const handleTransfer = (data: { fromWalletId: string; toWalletId: string; amount: number; adminFee: number; note: string }) => {
+  const handleTransfer = (data: { fromWalletId: string; toWalletId: string; amount: number; adminFee: number; note: string; date: Date }) => {
     setDompets((p) => p.map((d) => {
       if (d.id === data.fromWalletId) return { ...d, balance: d.balance - data.amount - data.adminFee };
       if (d.id === data.toWalletId) return { ...d, balance: d.balance + data.amount };
