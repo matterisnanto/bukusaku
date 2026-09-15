@@ -64,9 +64,9 @@ export default function Home() {
   };
 
   return (
-    <div className="flex flex-col flex-1 w-full min-h-screen text-white">
+    <div className="w-full min-h-screen max-w-md mx-auto bg-[#0B0E14] text-white flex flex-col relative px-4 pt-4 pb-28">
       {activeTab === "beranda" && (
-        <div className="flex-1 px-4 py-5 space-y-6">
+        <div className="flex-1 space-y-6">
           <HeaderSaldo totalSaldo={totalSaldo} pemasukan={5200000} pengeluaran={2450000} />
           <DompetSlider dompetList={dompets} onAddDompet={() => setIsTambahDompetOpen(true)} />
           <QuickActions
@@ -78,7 +78,6 @@ export default function Home() {
             transactions={transactions}
             onTransactionClick={(tx) => router.push(`/edit-transaksi/${tx.id}`)}
           />
-
         </div>
       )}
       {activeTab === "laporan" && <ReportView />}

@@ -57,20 +57,16 @@ export default function DetailDompetPage() {
   const Ico = icon(dompet.type);
 
   return (
-    <div className="flex-1 min-h-screen text-white pb-24">
+    <div className="w-full min-h-screen max-w-md mx-auto bg-[#0B0E14] text-white flex flex-col relative px-4 pt-4 pb-28">
       {/* Header */}
-      <div className="sticky top-0 z-40 px-4 py-4 bg-[#0B0E14]/95 backdrop-blur-md border-b border-gray-800">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link href="/dompet" className="p-2 rounded-xl bg-[#131823] border border-gray-800">
-              <ArrowLeft className="w-4 h-4 text-gray-300" />
-            </Link>
-            <h1 className="text-base font-bold">{dompet.name}</h1>
-          </div>
-          <button className="p-2 rounded-xl bg-[#131823] border border-gray-800" aria-label="Opsi">
-            <MoreVertical className="w-4 h-4 text-gray-300" />
-          </button>
-        </div>
+      <div className="sticky top-0 z-20 bg-[#0B0E14]/95 backdrop-blur-md flex items-center justify-between py-3 mb-4 border-b border-gray-800/80 -mx-4 px-4">
+        <Link href="/dompet" className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#131823] border border-gray-800 text-gray-200 hover:bg-gray-800 active:scale-95 transition-all">
+          <ArrowLeft className="w-4 h-4" />
+        </Link>
+        <h1 className="text-base font-semibold text-white tracking-wide truncate max-w-[200px] text-center">{dompet.name}</h1>
+        <button className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#131823] border border-gray-800 text-gray-200 hover:bg-gray-800 active:scale-95 transition-all">
+          <MoreVertical className="w-4 h-4" />
+        </button>
       </div>
 
       <div className="px-4 py-6 space-y-6">

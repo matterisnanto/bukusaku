@@ -34,19 +34,19 @@ function RiwayatContent() {
   });
 
   return (
-    <div className="flex-1 px-4 py-6 space-y-4 text-white pb-12">
-      <div className="flex items-center justify-between">
+    <div className="w-full min-h-screen max-w-md mx-auto bg-[#0B0E14] text-white flex flex-col relative px-4 pt-4 pb-28">
+      <div className="sticky top-0 z-20 bg-[#0B0E14]/95 backdrop-blur-md flex items-center justify-between py-3 mb-4 border-b border-gray-800/80 -mx-4 px-4">
         <div className="flex items-center gap-3">
-          <Link href="/" className="p-2 rounded-xl bg-[#131823] border border-gray-800">
-            <ArrowLeft className="w-4 h-4 text-gray-300" />
+          <Link href="/" className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#131823] border border-gray-800 text-gray-200 hover:bg-gray-800 active:scale-95 transition-all">
+            <ArrowLeft className="w-4 h-4" />
           </Link>
-          <h1 className="text-base font-bold">Riwayat Transaksi</h1>
+          <h1 className="text-base font-semibold text-white tracking-wide truncate max-w-[200px] text-center">Riwayat Transaksi</h1>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => setHideAmount(!hideAmount)} className="p-2 rounded-xl bg-[#131823] border border-gray-800 text-gray-400">
+          <button onClick={() => setHideAmount(!hideAmount)} className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#131823] border border-gray-800 text-gray-400">
             {hideAmount ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
-          <button onClick={() => setIsModalOpen(true)} className="p-2 rounded-xl bg-[#6C5CE7] text-white">
+          <button onClick={() => setIsModalOpen(true)} className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#6C5CE7] text-white">
             <Plus className="w-4 h-4" />
           </button>
         </div>
