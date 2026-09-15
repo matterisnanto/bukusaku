@@ -1,13 +1,16 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { 
   ArrowLeft, 
   Calendar, 
   Pencil, 
   Wallet,
-  Check
+  Check,
+  CreditCard,
+  Banknote
 } from "lucide-react";
 import { DompetItem } from "@/components/dashboard/DompetSlider";
 
@@ -59,7 +62,7 @@ function DatePickerModal({
       <div className="w-full max-w-xs bg-[#131823] border border-gray-800 rounded-2xl p-5 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-white">Pilih Tanggal</h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-white">
+          <button onClick={onClose} className="p-1 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition-colors">
             <ArrowLeft className="w-4 h-4" />
           </button>
         </div>
@@ -67,7 +70,7 @@ function DatePickerModal({
         <div className="flex items-center justify-between">
           <button
             onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1))}
-            className="p-1 text-gray-400 hover:text-white"
+            className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
           >
             ←
           </button>
@@ -76,7 +79,7 @@ function DatePickerModal({
           </span>
           <button
             onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1))}
-            className="p-1 text-gray-400 hover:text-white"
+            className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
           >
             →
           </button>
@@ -84,7 +87,7 @@ function DatePickerModal({
 
         <div className="grid grid-cols-7 gap-1 text-center">
           {["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"].map((d) => (
-            <div key={d} className="text-[10px] text-gray-500 py-1">{d}</div>
+            <div key={d} className="text-[10px] font-medium text-gray-500 py-1">{d}</div>
           ))}
           {emptyDays.map((_, i) => (
             <div key={`empty-${i}`} />
@@ -92,6 +95,7 @@ function DatePickerModal({
           {days.map((day) => (
             <button
               key={day}
+              type="button"
               onClick={() => {
                 onSelect(new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day));
                 onClose();
@@ -117,9 +121,9 @@ export default function TransferPage() {
   const router = useRouter();
 
   const [dompets] = useState<DompetItem[]>([
-    { id: "1", name: "BCA Utama", balance: 8500000, type: "bank", color: "#3B82F6" },
-    { id: "2", name: "Kas Tunai", balance: 1200000, type: "cash", color: "#10B981" },
-    { id: "3", name: "GoPay / OVO", balance: 2800000, type: "ewallet", color: "#6C5CE7" },
+    { id: "1", name: "Dompet Utama", balance: 1000000, type: "cash", color: "#6C5CE7" },
+    { id: "2", name: "BCA", balance: 2500000, type: "bank", color: "#3B82F6" },
+    { id: "3", name: "GoPay", balance: 500000, type: "ewallet", color: "#10B981" },
   ]);
 
   const [fromId, setFromId] = useState(dompets[0]?.id || "");
@@ -136,6 +140,17 @@ export default function TransferPage() {
       currency: "IDR",
       maximumFractionDigits: 0,
     }).format(val);
+  };
+
+  const getIcon = (type: DompetItem["type"]) => {
+    switch (type) {
+      case "bank":
+        return CreditCard;
+      case "cash":
+        return Banknote;
+      default:
+        return Wallet;
+    }
   };
 
   const formatDateDisplay = (date: Date) => {
@@ -160,155 +175,179 @@ export default function TransferPage() {
     e.preventDefault();
     const numAmount = Number(amount) || 0;
     if (numAmount <= 0 || fromId === toId) return;
-    // Transfer logic (mocked for now)
-    router.push("/");
+
+    router.back();
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#0B0E14] text-white max-w-md mx-auto border-x border-[#1F2937]">
+    <div className="flex-1 min-h-screen text-white pb-24">
       {/* Header Top Bar */}
-      <div className="sticky top-0 z-20 flex items-center gap-3 px-4 py-4 bg-[#0B0E14]/90 backdrop-blur-md border-b border-gray-800">
-        <button
-          onClick={() => router.back()}
-          className="p-2 rounded-xl bg-[#131823] border border-gray-800 text-gray-300 hover:text-white"
-        >
-          <ArrowLeft className="w-4 h-4" />
-        </button>
-        <h1 className="text-base font-bold text-white">Transfer Antar Dompet</h1>
+      <div className="sticky top-0 z-40 px-4 py-4 bg-[#0B0E14]/95 backdrop-blur-md border-b border-gray-800">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => router.back()}
+            className="p-2 rounded-xl bg-[#131823] border border-gray-800 hover:border-gray-700 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4 text-gray-300" />
+          </button>
+          <h1 className="text-base font-bold">Transfer Antar Dompet</h1>
+        </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex-1 p-4 space-y-4 pb-20">
-        {/* Date Card */}
+      <form onSubmit={handleSubmit} className="px-4 py-6 space-y-4">
+        {/* Kartu Tanggal Transaksi */}
         <button
           type="button"
           onClick={() => setShowDatePicker(true)}
-          className="w-full p-4 rounded-2xl bg-[#131823] border border-[#1F2937] flex items-center justify-between active:bg-gray-800/50 transition-colors"
+          className="w-full p-4 rounded-2xl bg-[#131823] border border-[#1F2937] hover:border-gray-700 flex items-center justify-between active:scale-[0.99] transition-all"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#6C5CE7]/10 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#6C5CE7]/10 border border-[#6C5CE7]/20 flex items-center justify-center">
               <Calendar className="w-5 h-5 text-[#6C5CE7]" />
             </div>
             <div className="text-left">
-              <p className="text-[10px] text-gray-400">Tanggal Transaksi</p>
-              <p className="text-sm font-semibold text-white">{formatDateDisplay(selectedDate)}</p>
+              <p className="text-[10px] text-gray-400 font-medium">Tanggal Transaksi</p>
+              <p className="text-sm font-semibold text-white mt-0.5">{formatDateDisplay(selectedDate)}</p>
             </div>
           </div>
-          <Pencil className="w-4 h-4 text-gray-500" />
+          <div className="p-2 rounded-lg bg-[#0B0E14] border border-gray-800 text-gray-400">
+            <Pencil className="w-3.5 h-3.5" />
+          </div>
         </button>
 
         {/* Nominal Section */}
         <div className="space-y-2">
-          <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">
-            Nominal Transaksi
+          <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+            NOMINAL TRANSAKSI
           </label>
-          <div className="p-4 rounded-2xl bg-[#131823] border border-[#1F2937]">
-            <p className="text-2xl font-bold text-[#EF4444]">{displayAmount}</p>
-            <div className="mt-3 flex items-center gap-2">
-              <span className="text-sm text-gray-400">Rp</span>
+          <div className="p-4 rounded-2xl bg-[#131823] border border-[#1F2937] focus-within:border-[#6C5CE7] transition-colors">
+            <p className="text-2xl font-bold text-[#EF4444] tracking-tight">{displayAmount}</p>
+            <div className="mt-3 flex items-center gap-2 pt-2 border-t border-gray-800/60">
+              <span className="text-xs font-semibold text-gray-500">Rp</span>
               <input
                 type="text"
                 inputMode="numeric"
                 placeholder="0"
                 value={amount}
                 onChange={handleAmountChange}
-                className="flex-1 bg-transparent text-sm text-white placeholder-gray-600 focus:outline-none"
+                className="flex-1 bg-transparent text-sm text-white placeholder-gray-600 focus:outline-none font-medium"
                 autoFocus
               />
             </div>
           </div>
         </div>
 
-        {/* From Wallet Section */}
+        {/* Dari Dompet Section */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Dari Dompet</label>
-            <span className="text-[10px] text-gray-400">Pilih Dompet</span>
+            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+              Dari Dompet
+            </label>
+            <span className="text-[10px] text-gray-500">Pilih Dompet Asal</span>
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            {dompets.map((d) => (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => {
-                  setFromId(d.id);
-                  if (toId === d.id) {
-                    const other = dompets.find((x) => x.id !== d.id);
-                    if (other) setToId(other.id);
-                  }
-                }}
-                className={`relative p-3 rounded-xl border text-left transition-all ${
-                  fromId === d.id
-                    ? "border-[#6C5CE7] bg-[#6C5CE7]/10"
-                    : "border-gray-800 bg-[#131823] hover:border-gray-700"
-                }`}
-                style={{ borderLeftColor: fromId === d.id ? "#6C5CE7" : d.color, borderLeftWidth: "3px" }}
-              >
-                <div className="flex items-center gap-2">
-                  <Wallet className="w-3.5 h-3.5 text-gray-400" />
-                  <span className="text-xs font-medium text-white truncate">{d.name}</span>
-                </div>
-                <p className="text-[10px] text-gray-400 mt-1">
-                  {formatCurrency(d.balance)}
-                </p>
-                {fromId === d.id && (
-                  <div className="absolute top-2 right-2 w-4 h-4 rounded-full bg-[#6C5CE7] flex items-center justify-center">
-                    <Check className="w-2.5 h-2.5 text-white" />
+          <div className="grid grid-cols-2 gap-2.5">
+            {dompets.map((d) => {
+              const Icon = getIcon(d.type);
+              const isSelected = fromId === d.id;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => {
+                    setFromId(d.id);
+                    if (toId === d.id) {
+                      const other = dompets.find((x) => x.id !== d.id);
+                      if (other) setToId(other.id);
+                    }
+                  }}
+                  className={`relative p-3.5 rounded-2xl border text-left transition-all ${
+                    isSelected
+                      ? "border-[#6C5CE7] bg-[#6C5CE7]/10 shadow-lg shadow-[#6C5CE7]/10"
+                      : "border-gray-800 bg-[#131823] hover:border-gray-700"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      className="w-8 h-8 rounded-lg flex items-center justify-center"
+                      style={{ backgroundColor: `${d.color}20` }}
+                    >
+                      <Icon className="w-4 h-4" style={{ color: d.color }} />
+                    </div>
+                    <span className="text-xs font-semibold text-white truncate">{d.name}</span>
                   </div>
-                )}
-              </button>
-            ))}
+                  <p className="text-[11px] text-gray-400 font-medium mt-2">
+                    {formatCurrency(d.balance)}
+                  </p>
+                  {isSelected && (
+                    <div className="absolute top-2.5 right-2.5 w-4 h-4 rounded-full bg-[#6C5CE7] flex items-center justify-center">
+                      <Check className="w-2.5 h-2.5 text-white" />
+                    </div>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* To Wallet Section */}
+        {/* Ke Dompet Section */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Ke Dompet</label>
-            <span className="text-[10px] text-gray-400">Pilih Dompet</span>
+            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+              Ke Dompet
+            </label>
+            <span className="text-[10px] text-gray-500">Pilih Dompet Tujuan</span>
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            {availableToDompets.map((d) => (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => setToId(d.id)}
-                className={`relative p-3 rounded-xl border text-left transition-all ${
-                  toId === d.id
-                    ? "border-[#10B981] bg-[#10B981]/10"
-                    : "border-gray-800 bg-[#131823] hover:border-gray-700"
-                }`}
-                style={{ borderLeftColor: toId === d.id ? "#10B981" : d.color, borderLeftWidth: "3px" }}
-              >
-                <div className="flex items-center gap-2">
-                  <Wallet className="w-3.5 h-3.5 text-gray-400" />
-                  <span className="text-xs font-medium text-white truncate">{d.name}</span>
-                </div>
-                <p className="text-[10px] text-gray-400 mt-1">
-                  {formatCurrency(d.balance)}
-                </p>
-                {toId === d.id && (
-                  <div className="absolute top-2 right-2 w-4 h-4 rounded-full bg-[#10B981] flex items-center justify-center">
-                    <Check className="w-2.5 h-2.5 text-white" />
+          <div className="grid grid-cols-2 gap-2.5">
+            {availableToDompets.map((d) => {
+              const Icon = getIcon(d.type);
+              const isSelected = toId === d.id;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => setToId(d.id)}
+                  className={`relative p-3.5 rounded-2xl border text-left transition-all ${
+                    isSelected
+                      ? "border-[#10B981] bg-[#10B981]/10 shadow-lg shadow-[#10B981]/10"
+                      : "border-gray-800 bg-[#131823] hover:border-gray-700"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      className="w-8 h-8 rounded-lg flex items-center justify-center"
+                      style={{ backgroundColor: `${d.color}20` }}
+                    >
+                      <Icon className="w-4 h-4" style={{ color: d.color }} />
+                    </div>
+                    <span className="text-xs font-semibold text-white truncate">{d.name}</span>
                   </div>
-                )}
-              </button>
-            ))}
+                  <p className="text-[11px] text-gray-400 font-medium mt-2">
+                    {formatCurrency(d.balance)}
+                  </p>
+                  {isSelected && (
+                    <div className="absolute top-2.5 right-2.5 w-4 h-4 rounded-full bg-[#10B981] flex items-center justify-center">
+                      <Check className="w-2.5 h-2.5 text-white" />
+                    </div>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Admin Fee Section */}
+        {/* Biaya Transfer Section */}
         <div className="space-y-2">
-          <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+          <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
             Biaya Transfer (opsional)
           </label>
-          <div className="p-3 rounded-xl bg-[#131823] border border-[#1F2937] flex items-center gap-2">
-            <span className="text-sm text-gray-400">Rp</span>
+          <div className="p-3.5 rounded-2xl bg-[#131823] border border-[#1F2937] flex items-center gap-2 focus-within:border-[#6C5CE7] transition-colors">
+            <span className="text-xs font-semibold text-gray-500">Rp</span>
             <input
               type="number"
               placeholder="0"
               value={adminFee || ""}
               onChange={(e) => setAdminFee(Number(e.target.value) || 0)}
-              className="flex-1 bg-transparent text-sm text-white placeholder-gray-600 focus:outline-none"
+              className="flex-1 bg-transparent text-sm text-white placeholder-gray-600 focus:outline-none font-medium"
             />
           </div>
           <div className="flex gap-2">
@@ -317,7 +356,7 @@ export default function TransferPage() {
                 key={fee}
                 type="button"
                 onClick={() => setAdminFee(fee)}
-                className={`px-3 py-1.5 rounded-lg text-[11px] font-medium border transition-colors ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
                   adminFee === fee
                     ? "bg-[#6C5CE7]/20 border-[#6C5CE7] text-[#6C5CE7]"
                     : "bg-[#131823] border-gray-800 text-gray-400 hover:border-gray-700"
@@ -329,27 +368,27 @@ export default function TransferPage() {
           </div>
         </div>
 
-        {/* Note Section */}
+        {/* Catatan Section */}
         <div className="space-y-2">
-          <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+          <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
             Catatan (opsional)
           </label>
           <input
             type="text"
-            placeholder="Tambahkan catatan..."
+            placeholder="Tambahkan catatan transaksi..."
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            className="w-full p-3 rounded-xl bg-[#131823] border border-[#1F2937] text-sm text-white placeholder-gray-600 focus:outline-none focus:border-[#6C5CE7]"
+            className="w-full p-3.5 rounded-2xl bg-[#131823] border border-[#1F2937] text-sm text-white placeholder-gray-600 focus:outline-none focus:border-[#6C5CE7] transition-colors"
           />
         </div>
 
-        {/* Submit Button */}
+        {/* Tombol Simpan Transaksi */}
         <button
           type="submit"
           disabled={!amount || Number(amount) <= 0 || fromId === toId}
-          className="w-full py-3.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5A4AD1] disabled:bg-gray-800 disabled:text-gray-500 text-sm font-bold text-white shadow-lg shadow-[#6C5CE7]/20 transition-all flex items-center justify-center gap-2 mt-6"
+          className="w-full py-4 rounded-2xl bg-[#6C5CE7] hover:bg-[#5A4AD1] disabled:bg-gray-800 disabled:text-gray-500 text-sm font-bold text-white shadow-xl shadow-[#6C5CE7]/25 transition-all flex items-center justify-center gap-2 mt-4 active:scale-[0.99]"
         >
-          <Check className="w-4 h-4" />
+          <Check className="w-4 h-4 stroke-[3]" />
           Simpan Transaksi
         </button>
       </form>
