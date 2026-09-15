@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRightLeft, Plus, CreditCard, Banknote, Wallet, Pencil } from "lucide-react";
 import { DompetItem } from "@/components/dashboard/DompetSlider";
 import { ModalTambahDompet } from "@/components/modals/ModalTambahDompet";
-import { ModalTransfer } from "@/components/modals/ModalTransfer";
 
 // Mock data - in real app would come from context/API
 const initialDompets: DompetItem[] = [
@@ -19,7 +18,6 @@ export default function KelolaDompetPage() {
   const router = useRouter();
   const [dompets, setDompets] = useState<DompetItem[]>(initialDompets);
   const [isTambahOpen, setIsTambahOpen] = useState(false);
-  const [isTransferOpen, setIsTransferOpen] = useState(false);
 
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat("id-ID", {
@@ -51,25 +49,8 @@ export default function KelolaDompetPage() {
     setDompets((prev) => [...prev, newDompet]);
   };
 
-  const handleTransfer = (data: {
-    fromWalletId: string;
-    toWalletId: string;
-    amount: number;
-    adminFee: number;
-    note: string;
-  }) => {
-    setDompets((prev) =>
-      prev.map((d) => {
-        if (d.id === data.fromWalletId) return { ...d, balance: d.balance - data.amount - data.adminFee };
-        if (d.id === data.toWalletId) return { ...d, balance: d.balance + data.amount };
-        return d;
-      })
-    );
-  };
-
   return (
     <div className="flex-1 min-h-screen text-white pb-24">
-      {/* Header Top Bar */}
       <div className="sticky top-0 z-40 px-4 py-4 bg-[#0B0E14]/95 backdrop-blur-md border-b border-gray-800">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -81,22 +62,20 @@ export default function KelolaDompetPage() {
             </Link>
             <h1 className="text-base font-bold">Kelola Dompet</h1>
           </div>
-          <button
-            onClick={() => setIsTransferOpen(true)}
+          <Link
+            href="/transfer"
             className="p-2 rounded-xl bg-[#131823] border border-gray-800 hover:border-[#6C5CE7]/50 transition-colors"
             aria-label="Transfer Antar Dompet"
           >
             <ArrowRightLeft className="w-4 h-4 text-[#6C5CE7]" />
-          </button>
+          </Link>
         </div>
       </div>
 
-      {/* Daftar Kartu Dompet */}
       <div className="px-4 py-6 space-y-3">
         {dompets.map((dompet) => {
           const Icon = getIcon(dompet.type);
           const isMain = dompet.id === "1";
-
           return (
             <Link
               key={dompet.id}
@@ -132,26 +111,17 @@ export default function KelolaDompetPage() {
         })}
       </div>
 
-      {/* Floating Button + */}
       <button
         onClick={() => setIsTambahOpen(true)}
         className="fixed bottom-6 right-6 w-14 h-14 rounded-full bg-[#6C5CE7] hover:bg-[#5A4AD1] flex items-center justify-center shadow-lg shadow-[#6C5CE7]/30 transition-all active:scale-95 z-50"
-        aria-label="Tambah Dompet Baru"
       >
         <Plus className="w-6 h-6 text-white" />
       </button>
 
-      {/* Modals */}
       <ModalTambahDompet
         isOpen={isTambahOpen}
         onClose={() => setIsTambahOpen(false)}
         onSave={handleSaveDompet}
-      />
-      <ModalTransfer
-        isOpen={isTransferOpen}
-        dompets={dompets}
-        onClose={() => setIsTransferOpen(false)}
-        onTransfer={handleTransfer}
       />
     </div>
   );

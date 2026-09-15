@@ -6,7 +6,6 @@ import { useParams } from "next/navigation";
 import { ArrowLeft, MoreVertical, Eye, EyeOff, ArrowRightLeft, SlidersHorizontal, Plus, CreditCard, Banknote, Wallet, ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import { DompetItem } from "@/components/dashboard/DompetSlider";
 import { TransactionItem } from "@/components/dashboard/RecentTransactions";
-import { ModalTransfer } from "@/components/modals/ModalTransfer";
 import { ModalPenyesuaianSaldo } from "@/components/modals/ModalPenyesuaianSaldo";
 import { ModalInputManual } from "@/components/modals/ModalInputManual";
 
@@ -27,7 +26,6 @@ export default function DetailDompetPage() {
   const { id } = useParams();
   const [dompets, setDompets] = useState<DompetItem[]>(dompetsData);
   const [hideSaldo, setHideSaldo] = useState(false);
-  const [isTransferOpen, setIsTransferOpen] = useState(false);
   const [isPenyesuaianOpen, setIsPenyesuaianOpen] = useState(false);
   const [isManualOpen, setIsManualOpen] = useState(false);
 
@@ -40,13 +38,6 @@ export default function DetailDompetPage() {
   const fmt = (v: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(v);
   const icon = (t: DompetItem["type"]) => t === "bank" ? CreditCard : t === "cash" ? Banknote : Wallet;
 
-  const handleTransfer = (data: { fromWalletId: string; toWalletId: string; amount: number; adminFee: number; note: string; date: Date }) => {
-    setDompets((p) => p.map((d) => {
-      if (d.id === data.fromWalletId) return { ...d, balance: d.balance - data.amount - data.adminFee };
-      if (d.id === data.toWalletId) return { ...d, balance: d.balance + data.amount };
-      return d;
-    }));
-  };
 
   const handlePenyesuaian = (data: { dompetId: string; actualBalance: number }) => {
     setDompets((p) => p.map((d) => (d.id === data.dompetId ? { ...d, balance: data.actualBalance } : d)));
@@ -107,10 +98,10 @@ export default function DetailDompetPage() {
 
         {/* 3 Tombol Aksi */}
         <div className="grid grid-cols-3 gap-3">
-          <button onClick={() => setIsTransferOpen(true)} className="flex flex-col items-center gap-2 p-3 rounded-xl bg-[#131823] border border-gray-800 hover:border-[#6C5CE7]/50 transition-colors">
+          <Link href="/transfer" className="flex flex-col items-center gap-2 p-3 rounded-xl bg-[#131823] border border-gray-800 hover:border-[#6C5CE7]/50 transition-colors">
             <div className="w-10 h-10 rounded-full bg-[#6C5CE7]/20 flex items-center justify-center"><ArrowRightLeft className="w-4 h-4 text-[#6C5CE7]" /></div>
             <span className="text-[10px] font-medium text-gray-300">Transfer</span>
-          </button>
+          </Link>
           <button onClick={() => setIsPenyesuaianOpen(true)} className="flex flex-col items-center gap-2 p-3 rounded-xl bg-[#131823] border border-gray-800 hover:border-[#F59E0B]/50 transition-colors">
             <div className="w-10 h-10 rounded-full bg-[#F59E0B]/20 flex items-center justify-center"><SlidersHorizontal className="w-4 h-4 text-[#F59E0B]" /></div>
             <span className="text-[10px] font-medium text-gray-300">Sesuaikan</span>
@@ -165,7 +156,6 @@ export default function DetailDompetPage() {
       </div>
 
       {/* Modals */}
-      <ModalTransfer isOpen={isTransferOpen} dompets={dompets} onClose={() => setIsTransferOpen(false)} onTransfer={handleTransfer} />
       <ModalPenyesuaianSaldo isOpen={isPenyesuaianOpen} dompets={dompets} onClose={() => setIsPenyesuaianOpen(false)} onSave={handlePenyesuaian} />
       <ModalInputManual isOpen={isManualOpen} dompets={dompets} onClose={() => setIsManualOpen(false)} onSave={() => {}} />
     </div>

@@ -3,15 +3,15 @@
 import React from "react";
 import { ArrowLeftRight, FileText, Send, ScanLine } from "lucide-react";
 
+import Link from "next/link";
+
 interface QuickActionsProps {
-  onTransferClick: () => void;
   onScanClick: () => void;
   onExportPdfClick: () => void;
   onTelegramClick: () => void;
 }
 
 export function QuickActions({
-  onTransferClick,
   onScanClick,
   onExportPdfClick,
   onTelegramClick,
@@ -22,7 +22,8 @@ export function QuickActions({
       label: "Transfer",
       icon: ArrowLeftRight,
       color: "bg-[#6C5CE7]/10 text-[#6C5CE7] border-[#6C5CE7]/20",
-      onClick: onTransferClick,
+      onClick: undefined as (() => void) | undefined,
+      href: "/transfer",
     },
     {
       id: "scan",
@@ -53,12 +54,8 @@ export function QuickActions({
       <div className="grid grid-cols-4 gap-2.5">
         {actions.map((act) => {
           const Icon = act.icon;
-          return (
-            <button
-              key={act.id}
-              onClick={act.onClick}
-              className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#131823] border border-gray-800/80 hover:border-gray-700 transition-all group focus:outline-none"
-            >
+          const btnContent = (
+            <>
               <div
                 className={`w-10 h-10 rounded-xl flex items-center justify-center mb-1.5 border transition-transform group-hover:scale-105 ${act.color}`}
               >
@@ -67,6 +64,28 @@ export function QuickActions({
               <span className="text-[11px] font-medium text-gray-300 truncate w-full text-center">
                 {act.label}
               </span>
+            </>
+          );
+
+          if (act.href) {
+            return (
+              <Link
+                key={act.id}
+                href={act.href}
+                className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#131823] border border-gray-800/80 hover:border-gray-700 transition-all group focus:outline-none"
+              >
+                {btnContent}
+              </Link>
+            );
+          }
+
+          return (
+            <button
+              key={act.id}
+              onClick={act.onClick}
+              className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#131823] border border-gray-800/80 hover:border-gray-700 transition-all group focus:outline-none"
+            >
+              {btnContent}
             </button>
           );
         })}

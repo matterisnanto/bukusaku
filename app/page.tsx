@@ -8,7 +8,6 @@ import { QuickActions } from "@/components/dashboard/QuickActions";
 import { RecentTransactions, TransactionItem } from "@/components/dashboard/RecentTransactions";
 import { ModalTambahDompet } from "@/components/modals/ModalTambahDompet";
 import { ModalPenyesuaianSaldo } from "@/components/modals/ModalPenyesuaianSaldo";
-import { ModalTransfer } from "@/components/modals/ModalTransfer";
 import { ModalVoiceInput } from "@/components/modals/ModalVoiceInput";
 import { ReportView } from "@/components/reports/ReportView";
 import { AnalysisView } from "@/components/analysis/AnalysisView";
@@ -37,7 +36,6 @@ export default function Home() {
 
   const [isTambahDompetOpen, setIsTambahDompetOpen] = useState(false);
   const [isPenyesuaianOpen, setIsPenyesuaianOpen] = useState(false);
-  const [isTransferOpen, setIsTransferOpen] = useState(false);
   const [isVoiceOpen, setIsVoiceOpen] = useState(false);
   const [isScanOpen, setIsScanOpen] = useState(false);
   const [isManualOpen, setIsManualOpen] = useState(false);
@@ -103,7 +101,6 @@ export default function Home() {
           <HeaderSaldo totalSaldo={totalSaldo} pemasukan={5200000} pengeluaran={2450000} />
           <DompetSlider dompetList={dompets} onAddDompet={() => setIsTambahDompetOpen(true)} />
           <QuickActions
-            onTransferClick={() => setIsTransferOpen(true)}
             onScanClick={() => setIsScanOpen(true)}
             onExportPdfClick={() => setIsPenyesuaianOpen(true)}
             onTelegramClick={() => setIsManualOpen(true)}
@@ -136,20 +133,7 @@ export default function Home() {
           setDompets((prev) => prev.map((d) => (d.id === data.dompetId ? { ...d, balance: data.actualBalance } : d)));
         }}
       />
-      <ModalTransfer
-        isOpen={isTransferOpen}
-        dompets={dompets}
-        onClose={() => setIsTransferOpen(false)}
-        onTransfer={(data) => {
-          setDompets((prev) =>
-            prev.map((d) => {
-              if (d.id === data.fromWalletId) return { ...d, balance: d.balance - data.amount - data.adminFee };
-              if (d.id === data.toWalletId) return { ...d, balance: d.balance + data.amount };
-              return d;
-            })
-          );
-        }}
-      />
+
       <ModalVoiceInput isOpen={isVoiceOpen} onClose={() => setIsVoiceOpen(false)} onSaveTransaction={handleVoiceSave} />
       <ModalScanNota isOpen={isScanOpen} onClose={() => setIsScanOpen(false)} onSaveTransaction={handleVoiceSave} />
       <ModalInputManual
