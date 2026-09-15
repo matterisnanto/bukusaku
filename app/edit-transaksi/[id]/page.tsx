@@ -86,7 +86,7 @@ function DatePickerModal({ date, onPick, onClose }: { date: string; onPick: (d: 
           <button onClick={next} className="p-1.5 rounded-full hover:bg-gray-800"><ChevronRight className="w-4 h-4" /></button>
         </div>
         <div className="grid grid-cols-7 gap-1 text-center text-[10px] text-gray-500 font-bold mb-2">
-          {dayLabels.map((d) => <div key={d}>{d}</div>)}
+          {dayLabels.map((d, i) => <div key={`dl-${i}`}>{d}</div>)}
           {cells.map((d, i) => d ? (
             <button key={i} onClick={() => setSel(d)} className={`py-1.5 rounded-lg ${sel === d ? "bg-[#6C5CE7] text-white" : "hover:bg-gray-800"}`}>{d}</button>
           ) : <div key={i} />)}
