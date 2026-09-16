@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState, useEffect } from "react";
+import { useRouter, useParams } from "next/navigation";
 import {
   X,
   Trash2,
@@ -14,6 +14,7 @@ import {
   MoreHorizontal,
   Wallet,
 } from "lucide-react";
+import { useSupabaseData } from "@/hooks/useSupabaseData";
 
 interface CustomCategory {
   id: string;
@@ -152,24 +153,79 @@ function DeleteConfirmModal({ onConfirm, onCancel }: { onConfirm: () => void; on
 
 export default function EditTransaksiPage() {
   const router = useRouter();
+  const { id } = useParams();
+  const { dompets, transactions, updateTransaction, deleteTransaction } = useSupabaseData();
   const [type, setType] = useState<"income" | "expense">("expense");
   const [date, setDate] = useState("Hari ini");
   const [amount, setAmount] = useState("0");
   const [category, setCategory] = useState("belanja");
   const [note, setNote] = useState("");
-  const [dompet, setDompet] = useState("cash");
+  const [selectedWalletId, setSelectedWalletId] = useState("");
   const [allCategories, setAllCategories] = useState(defaultCategories);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [showNewCategory, setShowNewCategory] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [rawDate, setRawDate] = useState<string>(new Date().toISOString());
 
-  // Fallback dompets list
-  const dompets = [
-    { id: "cash", name: "Tunai / Cash" },
-    { id: "bca", name: "Bank BCA" },
-    { id: "gopay", name: "GoPay" },
-  ];
+  // Load transaction data from hook
+  useEffect(() => {
+    const tx = transactions.find((t) => t.id === id);
+    if (tx) {
+      setType(tx.type === "income" ? "income" : "expense");
+      setAmount(String(tx.amount));
+      setCategory(tx.category);
+      setNote(tx.note === tx.category ? "" : tx.note);
+      if ((tx as any).wallet_id) setSelectedWalletId((tx as any).wallet_id);
+      if ((tx as any).raw_date) {
+        setRawDate((tx as any).raw_date);
+        const d = new Date((tx as any).raw_date);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const target = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        const diffDays = Math.floor((today.getTime() - target.getTime()) / 86400000);
+        if (diffDays === 0) setDate("Hari ini");
+        else if (diffDays === 1) setDate("Kemarin");
+        else {
+          const mo = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+          const days = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+          setDate(`${days[d.getDay()]}, ${d.getDate()} ${mo[d.getMonth()]} ${d.getFullYear()}`);
+        }
+      }
+    }
+  }, [id, transactions]);
+
+  const handleUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const dbType = type === "income" ? "pemasukan" : "pengeluaran";
+      const dateForDb = rawDate || new Date().toISOString();
+      await updateTransaction(id as string, {
+        type: dbType,
+        amount: Number(amount),
+        category,
+        note: note || category,
+        wallet_id: selectedWalletId || undefined,
+        date: dateForDb,
+      });
+      router.back();
+    } catch (err) {
+      alert("Gagal memperbarui: " + (err instanceof Error ? err.message : String(err)));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      await deleteTransaction(id as string);
+      router.back();
+    } catch (err) {
+      alert("Gagal menghapus: " + (err instanceof Error ? err.message : String(err)));
+    }
+  };
 
   return (
     <div className="w-full min-h-screen max-w-md mx-auto bg-[#0B0E14] text-white flex flex-col relative px-4 pt-4 pb-28">
@@ -181,7 +237,7 @@ export default function EditTransaksiPage() {
         <button onClick={() => setShowDeleteConfirm(true)} className="p-2 rounded-xl bg-[#131823] border border-gray-800"><Trash2 className="w-4 h-4 text-[#EF4444]" /></button>
       </div>
 
-      <form onSubmit={(e) => { e.preventDefault(); router.back(); }} className="flex-1 space-y-6">
+      <form onSubmit={handleUpdate} className="flex-1 space-y-6">
         <div className="grid grid-cols-2 gap-2 bg-[#131823] p-1 rounded-2xl border border-gray-800">
           <button type="button" onClick={() => setType("expense")} className={`py-2.5 text-xs font-bold rounded-xl transition-all ${type === "expense" ? "bg-[#EF4444] text-white" : "text-gray-400"}`}>Pengeluaran</button>
           <button type="button" onClick={() => setType("income")} className={`py-2.5 text-xs font-bold rounded-xl transition-all ${type === "income" ? "bg-[#10B981] text-white" : "text-gray-400"}`}>Pemasukan</button>
@@ -210,9 +266,9 @@ export default function EditTransaksiPage() {
               <button
                 type="button"
                 key={d.id}
-                onClick={() => setDompet(d.id)}
+                onClick={() => setSelectedWalletId(d.id)}
                 className={`flex flex-col items-center gap-1 p-2.5 rounded-xl border text-[11px] font-semibold transition-all ${
-                  dompet === d.id ? "bg-[#131823] border-[#6C5CE7] text-white" : "bg-[#131823] border-gray-800 text-gray-400"
+                  selectedWalletId === d.id ? "bg-[#131823] border-[#6C5CE7] text-white" : "bg-[#131823] border-gray-800 text-gray-400"
                 }`}
               >
                 <Wallet className="w-4 h-4 text-[#6C5CE7]" />
@@ -264,8 +320,8 @@ export default function EditTransaksiPage() {
         </button>
 
         <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto px-4 pb-6 pt-2 bg-[#0B0E14] z-20">
-          <button type="submit" className="w-full py-4 rounded-2xl bg-[#6C5CE7] text-sm font-bold shadow-xl flex items-center justify-center gap-2">
-            <Check className="w-4 h-4 stroke-[3]" /> Perbarui Transaksi
+          <button type="submit" disabled={saving} className="w-full py-4 rounded-2xl bg-[#6C5CE7] text-sm font-bold shadow-xl flex items-center justify-center gap-2 disabled:opacity-50">
+            <Check className="w-4 h-4 stroke-[3]" /> {saving ? "Menyimpan..." : "Perbarui Transaksi"}
           </button>
         </div>
       </form>
@@ -273,7 +329,7 @@ export default function EditTransaksiPage() {
       {showDatePicker && <DatePickerModal date={date} onPick={setDate} onClose={() => setShowDatePicker(false)} />}
       {showAllCategories && <AllCategoriesSheet categories={allCategories.filter(c => c.type === type)} active={category} onSelect={setCategory} onClose={() => setShowAllCategories(false)} />}
       {showNewCategory && <NewCategoryModal type={type} onSave={(cat) => { setAllCategories((p) => [...p, cat]); setCategory(cat.id); }} onClose={() => setShowNewCategory(false)} />}
-      {showDeleteConfirm && <DeleteConfirmModal onConfirm={() => router.back()} onCancel={() => setShowDeleteConfirm(false)} />}
+      {showDeleteConfirm && <DeleteConfirmModal onConfirm={handleDelete} onCancel={() => setShowDeleteConfirm(false)} />}
     </div>
   );
 }

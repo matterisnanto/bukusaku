@@ -3,18 +3,28 @@
 import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { DompetItem, TransactionItem } from "@/lib/types/database";
+import type { User } from "@supabase/supabase-js";
 
 export interface UseSupabaseDataReturn {
+  user: User | null;
+  userName: string;
   dompets: DompetItem[];
   transactions: TransactionItem[];
+  totalPemasukan: number;
+  totalPengeluaran: number;
   loading: boolean;
   error: string | null;
   refresh: () => Promise<void>;
   addDompet: (d: Omit<DompetItem, "id">) => Promise<void>;
+  updateDompet: (id: string, data: { name?: string; color?: string; icon?: string }) => Promise<void>;
   updateDompetBalance: (id: string, balance: number) => Promise<void>;
-  addTransaction: (tx: { wallet_id: string; category: string; note?: string; amount: number; type: "pemasukan" | "pengeluaran" }) => Promise<void>;
+  addTransaction: (tx: { wallet_id: string; category: string; note?: string; amount: number; type: "pemasukan" | "pengeluaran"; date?: string }) => Promise<void>;
+  updateTransaction: (id: string, data: { type?: "pemasukan" | "pengeluaran"; amount?: number; category?: string; note?: string; wallet_id?: string; date?: string }) => Promise<void>;
+  deleteTransaction: (id: string) => Promise<void>;
+  transferBetweenWallets: (fromId: string, toId: string, amount: number, adminFee: number, note?: string, date?: string) => Promise<void>;
+  editProfile: (fullName: string) => Promise<void>;
+  signOut: () => Promise<void>;
 }
-
 function mapType(icon: string): DompetItem["type"] {
   if (icon === "bank" || icon === "debit") return "bank";
   if (icon === "ewallet" || icon === "e_wallet") return "ewallet";
@@ -27,114 +37,110 @@ function fmtDate(dateStr: string): string {
   const diffMs = now.getTime() - d.getTime();
   const diffMin = Math.floor(diffMs / 60000);
   const diffHr = Math.floor(diffMs / 3600000);
+  if (diffMin < 0) {
+    const mo = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+    return d.getDate() + " " + mo[d.getMonth()] + ", " + d.getHours().toString().padStart(2,"0") + ":" + d.getMinutes().toString().padStart(2,"0");
+  }
   if (diffMin < 1) return "Baru saja";
-  if (diffMin < 60) return `${diffMin} menit lalu`;
-  if (diffHr < 24) return `${diffHr} jam lalu`;
+  if (diffMin < 60) return diffMin + " menit lalu";
+  if (diffHr < 24) return diffHr + " jam lalu";
   const diffDay = Math.floor(diffMs / 86400000);
+  if (diffDay === 0) return "Hari ini";
   if (diffDay === 1) return "Kemarin";
-  if (diffDay < 7) return `${diffDay} hari lalu`;
+  if (diffDay < 7) return diffDay + " hari lalu";
   const mo = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
-  return `${d.getDate()} ${mo[d.getMonth()]}, ${d.getHours().toString().padStart(2,"0")}:${d.getMinutes().toString().padStart(2,"0")}`;
+  return d.getDate() + " " + mo[d.getMonth()] + ", " + d.getHours().toString().padStart(2,"0") + ":" + d.getMinutes().toString().padStart(2,"0");
 }
 
 export function useSupabaseData(): UseSupabaseDataReturn {
   const supabase = createClient();
+  const [user, setUser] = useState<User | null>(null);
   const [dompets, setDompets] = useState<DompetItem[]>([]);
   const [transactions, setTransactions] = useState<TransactionItem[]>([]);
+  const [totalPemasukan, setTotalPemasukan] = useState(0);
+  const [totalPengeluaran, setTotalPengeluaran] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
+  const userName = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Pengguna";
   const fetchAll = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+    setLoading(true); setError(null);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { setLoading(false); return; }
-
-      // Fetch wallets
-      const { data: wallets } = await supabase
-        .from("wallets")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("is_primary", { ascending: false });
-
-      const appDompets: DompetItem[] = (wallets || []).map((w) => ({
-        id: w.id,
-        name: w.name,
-        balance: Number(w.balance),
-        type: mapType(w.icon),
-        color: w.color,
-        is_primary: w.is_primary,
+      const { data: { user: cu } } = await supabase.auth.getUser();
+      if (!cu) { setLoading(false); return; }
+      setUser(cu);
+      const { data: wallets } = await supabase.from("wallets").select("*").eq("user_id", cu.id).order("is_primary", { ascending: false });
+      setDompets((wallets || []).map((w2: Record<string, unknown>) => ({
+        id: w2.id as string, name: w2.name as string, balance: Number(w2.balance),
+        type: mapType(w2.icon as string), color: w2.color as string, is_primary: w2.is_primary as boolean,
+      })));
+      const { data: txs } = await supabase.from("transactions").select("*, wallets!source_wallet(name)").eq("user_id", cu.id).order("date", { ascending: false }).limit(100);
+      setTransactions((txs || []).map((tx: Record<string, unknown>) => {
+        const wn = tx.wallets;
+        const wName = wn && typeof wn === "object" && wn !== null && "name" in wn ? String((wn as { name: string }).name) : "Dompet";
+        return { id: tx.id as string, category: tx.category as string, note: (tx.note as string) || (tx.category as string), dompetName: wName, amount: Number(tx.amount), type: (tx.type === "pemasukan" ? "income" : "expense") as "income" | "expense", date: fmtDate(tx.date as string), wallet_id: tx.wallet_id as string, raw_date: tx.date as string };
       }));
-      setDompets(appDompets);
-
-      // Fetch transactions with wallet join
-      const { data: txs } = await supabase
-        .from("transactions")
-        .select("*, wallets!source_wallet(name)")
-        .eq("user_id", user.id)
-        .order("date", { ascending: false })
-        .limit(50);
-
-      const appTxs: TransactionItem[] = (txs || []).map((tx) => {
-        const walletName = (tx as Record<string, unknown>).wallets;
-        const wName = walletName && typeof walletName === "object" && walletName !== null && "name" in walletName
-          ? String((walletName as { name: string }).name)
-          : "Dompet";
-        return {
-          id: tx.id,
-          category: tx.category,
-          note: tx.note || tx.category,
-          dompetName: wName,
-          amount: Number(tx.amount),
-          type: tx.type === "pemasukan" ? "income" as const : "expense" as const,
-          date: fmtDate(tx.date),
-        };
-      });
-      setTransactions(appTxs);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memuat data");
-    } finally {
-      setLoading(false);
-    }
+      const now = new Date(); const ms = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+      const me = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59).toISOString();
+      const mtx = (txs || []).filter((tx: Record<string, unknown>) => (tx.date as string) >= ms && (tx.date as string) <= me && (tx.type === "pemasukan" || tx.type === "pengeluaran"));
+      setTotalPemasukan(mtx.filter((tx: Record<string, unknown>) => tx.type === "pemasukan").reduce((a: number, tx: Record<string, unknown>) => a + Number(tx.amount), 0));
+      setTotalPengeluaran(mtx.filter((tx: Record<string, unknown>) => tx.type === "pengeluaran").reduce((a: number, tx: Record<string, unknown>) => a + Number(tx.amount), 0));
+    } catch (err) { setError(err instanceof Error ? err.message : "Gagal memuat data"); } finally { setLoading(false); }
   }, [supabase]);
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
   const addDompet = useCallback(async (d: Omit<DompetItem, "id">) => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-    const { data, error } = await supabase
-      .from("wallets")
-      .insert({ user_id: user.id, name: d.name, balance: d.balance, icon: d.type, color: d.color })
-      .select()
-      .single();
+    const { data: { user: cu } } = await supabase.auth.getUser(); if (!cu) return;
+    const { data, error } = await supabase.from("wallets").insert({ user_id: cu.id, name: d.name, balance: d.balance, icon: d.type, color: d.color }).select().single();
     if (error) throw error;
-    if (data) {
-      setDompets((prev) => [...prev, { id: data.id, name: data.name, balance: Number(data.balance), type: mapType(data.icon), color: data.color }]);
-    }
+    if (data) setDompets((pp) => [...pp, { id: data.id, name: data.name, balance: Number(data.balance), type: mapType(data.icon), color: data.color, is_primary: data.is_primary }]);
   }, [supabase]);
 
+  const updateDompet = useCallback(async (id: string, data: { name?: string; color?: string; icon?: string }) => {
+    const u: Record<string, unknown> = { updated_at: new Date().toISOString() };
+    if (data.name !== undefined) u.name = data.name; if (data.color !== undefined) u.color = data.color; if (data.icon !== undefined) u.icon = data.icon;
+    await supabase.from("wallets").update(u).eq("id", id);
+    setDompets((pp) => pp.map((d) => d.id === id ? { ...d, ...(data.name && { name: data.name }), ...(data.color && { color: data.color }) } : d));
+  }, [supabase]);
   const updateDompetBalance = useCallback(async (id: string, balance: number) => {
-    await supabase.from("wallets").update({ balance }).eq("id", id);
-    setDompets((prev) => prev.map((d) => d.id === id ? { ...d, balance } : d));
+    await supabase.from("wallets").update({ balance, updated_at: new Date().toISOString() }).eq("id", id);
+    setDompets((pp) => pp.map((d) => d.id === id ? { ...d, balance } : d));
   }, [supabase]);
 
-  const addTransaction = useCallback(async (tx: { wallet_id: string; category: string; note?: string; amount: number; type: "pemasukan" | "pengeluaran" }) => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-    const { error } = await supabase.from("transactions").insert({
-      user_id: user.id,
-      wallet_id: tx.wallet_id,
-      type: tx.type,
-      amount: tx.amount,
-      category: tx.category,
-      note: tx.note || tx.category,
-    });
-    if (error) throw error;
-    // Refresh data to get updated balances from trigger
-    await fetchAll();
+  const addTransaction = useCallback(async (tx: { wallet_id: string; category: string; note?: string; amount: number; type: "pemasukan" | "pengeluaran"; date?: string }) => {
+    const { data: { user: cu } } = await supabase.auth.getUser(); if (!cu) return;
+    const ins: Record<string, unknown> = { user_id: cu.id, wallet_id: tx.wallet_id, type: tx.type, amount: tx.amount, category: tx.category, note: tx.note || tx.category };
+    if (tx.date) ins.date = tx.date;
+    const { error } = await supabase.from("transactions").insert(ins); if (error) throw error; await fetchAll();
   }, [supabase, fetchAll]);
 
-  return { dompets, transactions, loading, error, refresh: fetchAll, addDompet, updateDompetBalance, addTransaction };
+  const updateTransaction = useCallback(async (id: string, data: { type?: "pemasukan" | "pengeluaran"; amount?: number; category?: string; note?: string; wallet_id?: string; date?: string }) => {
+    const u: Record<string, unknown> = {};
+    if (data.type !== undefined) u.type = data.type; if (data.amount !== undefined) u.amount = data.amount;
+    if (data.category !== undefined) u.category = data.category; if (data.note !== undefined) u.note = data.note;
+    if (data.wallet_id !== undefined) u.wallet_id = data.wallet_id; if (data.date !== undefined) u.date = data.date;
+    const { error } = await supabase.from("transactions").update(u).eq("id", id); if (error) throw error; await fetchAll();
+  }, [supabase, fetchAll]);
+
+  const deleteTransaction = useCallback(async (id: string) => {
+    const { error } = await supabase.from("transactions").delete().eq("id", id); if (error) throw error; await fetchAll();
+  }, [supabase, fetchAll]);
+
+  const transferBetweenWallets = useCallback(async (fromId: string, toId: string, amount: number, adminFee: number, note?: string, date?: string) => {
+    const { data: { user: cu } } = await supabase.auth.getUser(); if (!cu) return;
+    const ins: Record<string, unknown> = { user_id: cu.id, wallet_id: fromId, target_wallet_id: toId, type: "transfer", amount, admin_fee: adminFee, category: "transfer", note: note || "Transfer antar dompet" };
+    if (date) ins.date = date;
+    const { error } = await supabase.from("transactions").insert(ins); if (error) throw error; await fetchAll();
+  }, [supabase, fetchAll]);
+
+  const editProfile = useCallback(async (fullName: string) => {
+    const { error } = await supabase.auth.updateUser({ data: { full_name: fullName } }); if (error) throw error;
+    const { data: { user: up } } = await supabase.auth.getUser(); if (up) setUser(up);
+  }, [supabase]);
+
+  const signOut = useCallback(async () => {
+    await supabase.auth.signOut(); setUser(null); setDompets([]); setTransactions([]); setTotalPemasukan(0); setTotalPengeluaran(0);
+  }, [supabase]);
+
+  return { user, userName, dompets, transactions, totalPemasukan, totalPengeluaran, loading, error, refresh: fetchAll, addDompet, updateDompet, updateDompetBalance, addTransaction, updateTransaction, deleteTransaction, transferBetweenWallets, editProfile, signOut };
 }

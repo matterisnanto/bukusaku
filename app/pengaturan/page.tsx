@@ -32,8 +32,12 @@ import {
   Mail
 } from "lucide-react";
 import { ModalPenyesuaianSaldo } from "@/components/modals/ModalPenyesuaianSaldo";
+import { useSupabaseData } from "@/hooks/useSupabaseData";
+import { useRouter } from "next/navigation";
 
 export default function PengaturanPage() {
+  const router = useRouter();
+  const { user, userName, dompets, editProfile, signOut } = useSupabaseData();
   const [theme, setTheme] = useState("Sistem");
   const [currency, setCurrency] = useState("Rp");
   const [autoImport, setAutoImport] = useState(false);
@@ -41,10 +45,9 @@ export default function PengaturanPage() {
   const [biometric, setBiometric] = useState(false);
   const [showResetModal, setShowResetModal] = useState(false);
   const [isPenyesuaianOpen, setIsPenyesuaianOpen] = useState(false);
-
-  const mockDompets = [
-    { id: "1", name: "Dompet Utama", balance: 1000000, type: "cash" as const, color: "#6C5CE7" },
-  ];
+  const [showEditName, setShowEditName] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [savingName, setSavingName] = useState(false);
 
   const SettingSection = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <div className="space-y-3 pt-2">
@@ -125,17 +128,17 @@ export default function PengaturanPage() {
           <SettingItem 
             icon={Mail} 
             title="Sinkronisasi Awan" 
-            subtitle="user@bukusaku.app" 
-            rightElement={<span className="text-[9px] text-[#10B981] bg-[#10B981]/10 px-2 py-0.5 rounded-full">Aktif</span>}
+            subtitle={user?.email || "Belum masuk"} 
+            rightElement={<span className="text-[9px] text-[#10B981] bg-[#10B981]/10 px-2 py-0.5 rounded-full">{user ? "Aktif" : "Nonaktif"}</span>}
           />
           <div className="h-px bg-gray-800 mx-4" />
-          <SettingItem icon={RefreshCw} title="Sinkronisasi Manual" subtitle="Paksa simpan data ke awan sekarang" />
+          <SettingItem icon={RefreshCw} title="Sinkronisasi Manual" subtitle="Paksa simpan data ke awan sekarang" onClick={() => window.location.reload()} />
           <div className="h-px bg-gray-800 mx-4" />
-          <SettingItem icon={LogOut} title="Keluar / Sign Out" subtitle="Hapus sesi login dari HP ini" />
+          <SettingItem icon={LogOut} title="Keluar / Sign Out" subtitle="Hapus sesi login dari HP ini" onClick={async () => { await signOut(); router.push("/login"); }} />
           <div className="h-px bg-gray-800 mx-4" />
-          <SettingItem icon={User} title="Nama Profil" rightElement={<div className="flex items-center gap-2 text-gray-400 text-xs">Cline <Pencil className="w-3 h-3" /></div>} />
+          <SettingItem icon={User} title="Nama Profil" subtitle={userName} rightElement={<Pencil className="w-3 h-3 text-gray-400" />} onClick={() => { setEditName(user?.user_metadata?.full_name || ""); setShowEditName(true); }} />
           <div className="h-px bg-gray-800 mx-4" />
-          <SettingItem icon={Zap} title="Tipe Akun" rightElement={<div className="flex items-center gap-2 text-[#6C5CE7] text-xs">Pribadi <Pencil className="w-3 h-3" /></div>} />
+          <SettingItem icon={Zap} title="Tipe Akun" rightElement={<div className="flex items-center gap-2 text-[#6C5CE7] text-xs">Pribadi</div>} />
           <div className="h-px bg-gray-800 mx-4" />
           {/* <SettingItem 
             icon={Star} 
@@ -347,13 +350,47 @@ export default function PengaturanPage() {
       {/* Modal Penyesuaian Saldo */}
       <ModalPenyesuaianSaldo 
         isOpen={isPenyesuaianOpen} 
-        dompets={mockDompets} 
+        dompets={dompets} 
         onClose={() => setIsPenyesuaianOpen(false)}
         onSave={(data) => {
           console.log("Saving balance adjustment", data);
           setIsPenyesuaianOpen(false);
         }}
       />
+
+{/* Edit Name Modal */}
+      {showEditName && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4" onClick={() => setShowEditName(false)}>
+          <div className="w-full max-w-xs rounded-2xl bg-[#131823] border border-gray-800 p-6 space-y-4 shadow-2xl" onClick={e => e.stopPropagation()}>
+            <h3 className="text-sm font-bold text-white text-center">Ubah Nama Profil</h3>
+            <input
+              type="text"
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              className="w-full p-3 rounded-xl bg-[#0B0E14] border border-gray-800 text-xs text-white focus:outline-none focus:border-[#6C5CE7]"
+              placeholder="Masukkan nama baru..."
+            />
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <button onClick={() => setShowEditName(false)} className="py-2.5 rounded-xl bg-gray-800 text-[11px] font-bold text-gray-300">Batal</button>
+              <button
+                onClick={async () => {
+                  if (!editName.trim()) return;
+                  setSavingName(true);
+                  try { await editProfile(editName.trim()); } catch {}
+                  setSavingName(false);
+                  setShowEditName(false);
+                }}
+                disabled={savingName || !editName.trim()}
+                className="py-2.5 rounded-xl bg-[#6C5CE7] text-[11px] font-bold text-white disabled:opacity-50"
+              >
+                {savingName ? "Menyimpan..." : "Simpan"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
     </div>
   );
 }

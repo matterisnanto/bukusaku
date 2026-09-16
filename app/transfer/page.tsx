@@ -12,7 +12,8 @@ import {
   CreditCard,
   Banknote
 } from "lucide-react";
-import { DompetItem } from "@/components/dashboard/DompetSlider";
+import { DompetItem } from "@/lib/types/database";
+import { useSupabaseData } from "@/hooks/useSupabaseData";
 
 // Date Picker Modal Component
 function DatePickerModal({
@@ -119,12 +120,7 @@ function DatePickerModal({
 
 export default function TransferPage() {
   const router = useRouter();
-
-  const [dompets] = useState<DompetItem[]>([
-    { id: "1", name: "Dompet Utama", balance: 1000000, type: "cash", color: "#6C5CE7" },
-    { id: "2", name: "BCA", balance: 2500000, type: "bank", color: "#3B82F6" },
-    { id: "3", name: "GoPay", balance: 500000, type: "ewallet", color: "#10B981" },
-  ]);
+  const { dompets, transferBetweenWallets } = useSupabaseData();
 
   const [fromId, setFromId] = useState(dompets[0]?.id || "");
   const [toId, setToId] = useState(dompets[1]?.id || dompets[0]?.id || "");
@@ -133,6 +129,16 @@ export default function TransferPage() {
   const [note, setNote] = useState("");
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Sync when dompets load
+  React.useEffect(() => {
+    if (dompets.length > 0 && !fromId) setFromId(dompets[0].id);
+    if (dompets.length > 1 && (!toId || toId === fromId)) {
+      const other = dompets.find((d) => d.id !== (fromId || dompets[0].id));
+      if (other) setToId(other.id);
+    }
+  }, [dompets, fromId, toId]);
 
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat("id-ID", {
@@ -171,12 +177,20 @@ export default function TransferPage() {
 
   const availableToDompets = dompets.filter((d) => d.id !== fromId);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const numAmount = Number(amount) || 0;
     if (numAmount <= 0 || fromId === toId) return;
 
-    router.back();
+    setIsSubmitting(true);
+    try {
+      await transferBetweenWallets(fromId, toId, numAmount, adminFee, note || undefined, selectedDate.toISOString());
+      router.back();
+    } catch (err) {
+      alert("Gagal melakukan transfer: " + (err instanceof Error ? err.message : String(err)));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -386,11 +400,11 @@ export default function TransferPage() {
         <div className="fixed bottom-5 left-0 right-0 max-w-md mx-auto px-4 pb-3 pt-2 bg-[#0B0E14]/90 backdrop-blur-md z-20">
           <button
             type="submit"
-            disabled={!amount || Number(amount) <= 0 || fromId === toId}
+            disabled={!amount || Number(amount) <= 0 || fromId === toId || isSubmitting}
             className="w-full py-4 rounded-2xl bg-[#6C5CE7] hover:bg-[#5A4AD1] disabled:bg-gray-800 disabled:text-gray-500 text-sm font-bold text-white shadow-xl shadow-[#6C5CE7]/25 transition-all flex items-center justify-center gap-2 active:scale-[0.99]"
           >
             <Check className="w-4 h-4 stroke-[3]" />
-            Simpan Transaksi
+            {isSubmitting ? "Menyimpan Transfer..." : "Simpan Transaksi"}
           </button>
         </div>
       </form>

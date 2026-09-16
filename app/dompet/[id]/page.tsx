@@ -4,43 +4,30 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, MoreVertical, Eye, EyeOff, ArrowRightLeft, SlidersHorizontal, Plus, CreditCard, Banknote, Wallet, ArrowDownLeft, ArrowUpRight } from "lucide-react";
-import { DompetItem } from "@/components/dashboard/DompetSlider";
-import { TransactionItem } from "@/components/dashboard/RecentTransactions";
+import { DompetItem } from "@/lib/types/database";
 import { ModalPenyesuaianSaldo } from "@/components/modals/ModalPenyesuaianSaldo";
 import { ModalInputManual } from "@/components/modals/ModalInputManual";
-
-const dompetsData: DompetItem[] = [
-  { id: "1", name: "Dompet Utama", balance: 1000000, type: "cash", color: "#6C5CE7" },
-  { id: "2", name: "BCA", balance: 2500000, type: "bank", color: "#3B82F6" },
-  { id: "3", name: "GoPay", balance: 500000, type: "ewallet", color: "#10B981" },
-];
-
-const txData: TransactionItem[] = [
-  { id: "tx-1", category: "makanan", note: "Makan Siang", dompetName: "Dompet Utama", amount: 25000, type: "expense", date: "Hari ini, 12:30" },
-  { id: "tx-2", category: "transport", note: "Bensin", dompetName: "Dompet Utama", amount: 50000, type: "expense", date: "Kemarin, 08:15" },
-  { id: "tx-3", category: "gaji", note: "Gaji Bulanan", dompetName: "Dompet Utama", amount: 5000000, type: "income", date: "1 Okt, 09:00" },
-  { id: "tx-4", category: "belanja", note: "Belanja Harian", dompetName: "BCA", amount: 150000, type: "expense", date: "Kemarin, 17:20" },
-];
+import { useSupabaseData } from "@/hooks/useSupabaseData";
 
 export default function DetailDompetPage() {
   const { id } = useParams();
-  const [dompets, setDompets] = useState<DompetItem[]>(dompetsData);
+  const { dompets, transactions, updateDompetBalance, addTransaction } = useSupabaseData();
   const [hideSaldo, setHideSaldo] = useState(false);
   const [isPenyesuaianOpen, setIsPenyesuaianOpen] = useState(false);
   const [isManualOpen, setIsManualOpen] = useState(false);
 
   const dompet = dompets.find((d) => d.id === id);
-  const isMain = dompet?.id === "1";
-  const dompetTx = txData.filter((tx) => tx.dompetName === dompet?.name);
+  const isMain = dompet?.is_primary;
+  const dompetTx = transactions.filter((tx) => (tx as any).wallet_id === id);
   const income = dompetTx.filter((t) => t.type === "income").reduce((a, t) => a + t.amount, 0);
   const expense = dompetTx.filter((t) => t.type === "expense").reduce((a, t) => a + t.amount, 0);
 
   const fmt = (v: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(v);
   const icon = (t: DompetItem["type"]) => t === "bank" ? CreditCard : t === "cash" ? Banknote : Wallet;
 
-
-  const handlePenyesuaian = (data: { dompetId: string; actualBalance: number }) => {
-    setDompets((p) => p.map((d) => (d.id === data.dompetId ? { ...d, balance: data.actualBalance } : d)));
+  const handlePenyesuaian = async (data: { dompetId: string; actualBalance: number }) => {
+    await updateDompetBalance(data.dompetId, data.actualBalance);
+    setIsPenyesuaianOpen(false);
   };
 
   if (!dompet) {
@@ -153,7 +140,10 @@ export default function DetailDompetPage() {
 
       {/* Modals */}
       <ModalPenyesuaianSaldo isOpen={isPenyesuaianOpen} dompets={dompets} onClose={() => setIsPenyesuaianOpen(false)} onSave={handlePenyesuaian} />
-      <ModalInputManual isOpen={isManualOpen} dompets={dompets} onClose={() => setIsManualOpen(false)} onSave={() => {}} />
+      <ModalInputManual isOpen={isManualOpen} dompets={dompets} onClose={() => setIsManualOpen(false)} onSave={async (tx) => {
+        await addTransaction({ wallet_id: id as string, category: tx.category, note: tx.note, amount: tx.amount, type: tx.type === "income" ? "pemasukan" : "pengeluaran" });
+        setIsManualOpen(false);
+      }} />
     </div>
   );
 }

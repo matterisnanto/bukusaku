@@ -5,33 +5,26 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, Plus, Search, ShoppingBag } from "lucide-react";
 import { ModalInputManual } from "@/components/modals/ModalInputManual";
-import { DompetItem } from "@/components/dashboard/DompetSlider";
-import { TransactionItem } from "@/components/dashboard/RecentTransactions";
+import { DompetItem } from "@/lib/types/database";
+import { TransactionItem } from "@/lib/types/database";
+import { useSupabaseData } from "@/hooks/useSupabaseData";
 
 
 function RiwayatContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { dompets, transactions, addTransaction } = useSupabaseData();
   const [filterType, setFilterType] = useState(searchParams.get("type") || "semua");
   const [searchQuery, setSearchQuery] = useState("");
   const [hideAmount, setHideAmount] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const dompets: DompetItem[] = [
-    { id: "1", name: "BCA Utama", balance: 8500000, type: "bank", color: "#3B82F6" },
-  ];
-
-  const [txs, setTxs] = useState<TransactionItem[]>([
-    { id: "1", category: "makanan", note: "Makan Siang", dompetName: "BCA Utama", amount: 45000, type: "expense", date: "Hari ini" },
-    { id: "2", category: "gaji", note: "Freelance", dompetName: "BCA Utama", amount: 3500000, type: "income", date: "Kemarin" },
-  ]);
-
-
-  const filtered = txs.filter((t) => {
+  const filtered = transactions.filter((t) => {
     const matchType = filterType === "semua" || (filterType === "pemasukan" && t.type === "income") || (filterType === "pengeluaran" && t.type === "expense");
-    const matchSearch = t.note.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchSearch = t.note.toLowerCase().includes(searchQuery.toLowerCase()) || t.category.toLowerCase().includes(searchQuery.toLowerCase()) || t.dompetName.toLowerCase().includes(searchQuery.toLowerCase());
     return matchType && matchSearch;
   });
+
 
   return (
     <div className="w-full min-h-screen max-w-md mx-auto bg-[#0B0E14] text-white flex flex-col relative px-4 pt-4 pb-28">
@@ -113,19 +106,17 @@ function RiwayatContent() {
         isOpen={isModalOpen}
         dompets={dompets}
         onClose={() => setIsModalOpen(false)}
-        onSave={(data) => {
-          setTxs((prev) => [
-            {
-              id: Date.now().toString(),
-              category: data.category,
-              note: data.note || "Transaksi",
-              dompetName: dompets[0]?.name || "BCA Utama",
-              amount: data.amount,
-              type: data.type,
-              date: "Hari ini",
-            },
-            ...prev,
-          ]);
+        onSave={async (data) => {
+          const walletId = data.dompetId || dompets[0]?.id;
+          if (!walletId) return;
+          await addTransaction({
+            wallet_id: walletId,
+            category: data.category,
+            note: data.note || data.category,
+            amount: data.amount,
+            type: data.type === "income" ? "pemasukan" : "pengeluaran",
+          });
+          setIsModalOpen(false);
         }}
       />
 

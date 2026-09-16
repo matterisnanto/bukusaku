@@ -4,19 +4,13 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRightLeft, Plus, CreditCard, Banknote, Wallet, Pencil } from "lucide-react";
-import { DompetItem } from "@/components/dashboard/DompetSlider";
+import { DompetItem } from "@/lib/types/database";
 import { ModalTambahDompet } from "@/components/modals/ModalTambahDompet";
-
-// Mock data - in real app would come from context/API
-const initialDompets: DompetItem[] = [
-  { id: "1", name: "Dompet Utama", balance: 1000000, type: "cash", color: "#6C5CE7" },
-  { id: "2", name: "BCA", balance: 2500000, type: "bank", color: "#3B82F6" },
-  { id: "3", name: "GoPay", balance: 500000, type: "ewallet", color: "#10B981" },
-];
+import { useSupabaseData } from "@/hooks/useSupabaseData";
 
 export default function KelolaDompetPage() {
   const router = useRouter();
-  const [dompets, setDompets] = useState<DompetItem[]>(initialDompets);
+  const { dompets, addDompet } = useSupabaseData();
   const [isTambahOpen, setIsTambahOpen] = useState(false);
 
   const formatCurrency = (val: number) => {
@@ -38,16 +32,11 @@ export default function KelolaDompetPage() {
     }
   };
 
-  const handleSaveDompet = (data: { name: string; balance: number; icon: string; color: string }) => {
-    const newDompet: DompetItem = {
-      id: Date.now().toString(),
-      name: data.name,
-      balance: data.balance,
-      type: data.icon === "bank" ? "bank" : data.icon === "cash" ? "cash" : "ewallet",
-      color: data.color,
-    };
-    setDompets((prev) => [...prev, newDompet]);
+  const handleSaveDompet = async (data: { name: string; balance: number; icon: string; color: string }) => {
+    await addDompet({ name: data.name, balance: data.balance, type: data.icon as any, color: data.color });
+    setIsTambahOpen(false);
   };
+
 
   return (
     <div className="w-full min-h-screen max-w-md mx-auto bg-[#0B0E14] text-white flex flex-col relative px-4 pt-4 pb-28">

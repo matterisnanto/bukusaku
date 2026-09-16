@@ -21,7 +21,7 @@ import { useSupabaseData } from "@/hooks/useSupabaseData";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<TabType>("beranda");
-  const { dompets, transactions, loading, addDompet, updateDompetBalance, addTransaction } = useSupabaseData();
+  const { user, userName, dompets, transactions, totalPemasukan, totalPengeluaran, loading, addDompet, updateDompetBalance, addTransaction } = useSupabaseData();
 
   const [isTambahDompetOpen, setIsTambahDompetOpen] = useState(false);
   const [isPenyesuaianOpen, setIsPenyesuaianOpen] = useState(false);
@@ -58,7 +58,7 @@ export default function Home() {
     <div className="w-full min-h-screen max-w-md mx-auto bg-[#0B0E14] text-white flex flex-col relative px-4 pt-4 pb-28">
       {activeTab === "beranda" && (
         <div className="flex-1 space-y-6">
-          <HeaderSaldo totalSaldo={totalSaldo} pemasukan={5200000} pengeluaran={2450000} />
+          <HeaderSaldo totalSaldo={totalSaldo} pemasukan={totalPemasukan} pengeluaran={totalPengeluaran} userName={userName} />
           <DompetSlider dompetList={dompets} onAddDompet={() => setIsTambahDompetOpen(true)} />
           <QuickActions
             onScanClick={() => setIsScanOpen(true)}

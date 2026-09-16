@@ -56,6 +56,8 @@ export interface TransactionItem {
   amount: number;
   type: "income" | "expense";
   date: string;
+  wallet_id?: string;
+  raw_date?: string;
 }
 
 export function mapDbWalletToApp(w: DbWallet): DompetItem {
