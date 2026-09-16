@@ -65,26 +65,61 @@ export function useSupabaseData(): UseSupabaseDataReturn {
   const fetchAll = useCallback(async () => {
     setLoading(true); setError(null);
     try {
-      const { data: { user: cu } } = await supabase.auth.getUser();
-      if (!cu) { setLoading(false); return; }
+      const { data: { user: cu }, error: authErr } = await supabase.auth.getUser();
+      if (authErr) {
+        console.error("Auth session error:", JSON.stringify(authErr, null, 2));
+      }
+      if (!cu) {
+        setUser(null);
+        setLoading(false);
+        return;
+      }
       setUser(cu);
-      const { data: wallets } = await supabase.from("wallets").select("*").eq("user_id", cu.id).order("is_primary", { ascending: false });
+
+      const { data: wallets, error: wErr } = await supabase.from("wallets").select("*").eq("user_id", cu.id).order("is_primary", { ascending: false });
+      if (wErr) {
+        if (wErr.code === "42P01") throw new Error("Tabel database belum siap. Silakan buka /setup untuk konfigurasi.");
+        throw new Error(wErr.message || "Gagal mengambil data wallets");
+      }
+
       setDompets((wallets || []).map((w2: Record<string, unknown>) => ({
         id: w2.id as string, name: w2.name as string, balance: Number(w2.balance),
         type: mapType(w2.icon as string), color: w2.color as string, is_primary: w2.is_primary as boolean,
       })));
-      const { data: txs } = await supabase.from("transactions").select("*, wallets!source_wallet(name)").eq("user_id", cu.id).order("date", { ascending: false }).limit(100);
+
+      const { data: txs, error: tErr } = await supabase.from("transactions").select("*, wallets!source_wallet(name)").eq("user_id", cu.id).order("date", { ascending: false }).limit(100);
+      if (tErr) {
+        if (tErr.code === "42P01") throw new Error("Tabel database belum siap. Silakan buka /setup untuk konfigurasi.");
+        throw new Error(tErr.message || "Gagal mengambil data transactions");
+      }
+
       setTransactions((txs || []).map((tx: Record<string, unknown>) => {
         const wn = tx.wallets;
         const wName = wn && typeof wn === "object" && wn !== null && "name" in wn ? String((wn as { name: string }).name) : "Dompet";
         return { id: tx.id as string, category: tx.category as string, note: (tx.note as string) || (tx.category as string), dompetName: wName, amount: Number(tx.amount), type: (tx.type === "pemasukan" ? "income" : "expense") as "income" | "expense", date: fmtDate(tx.date as string), wallet_id: tx.wallet_id as string, raw_date: tx.date as string };
       }));
+
       const now = new Date(); const ms = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
       const me = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59).toISOString();
       const mtx = (txs || []).filter((tx: Record<string, unknown>) => (tx.date as string) >= ms && (tx.date as string) <= me && (tx.type === "pemasukan" || tx.type === "pengeluaran"));
       setTotalPemasukan(mtx.filter((tx: Record<string, unknown>) => tx.type === "pemasukan").reduce((a: number, tx: Record<string, unknown>) => a + Number(tx.amount), 0));
       setTotalPengeluaran(mtx.filter((tx: Record<string, unknown>) => tx.type === "pengeluaran").reduce((a: number, tx: Record<string, unknown>) => a + Number(tx.amount), 0));
-    } catch (err) { setError(err instanceof Error ? err.message : "Gagal memuat data"); } finally { setLoading(false); }
+    } catch (err: any) {
+      console.error("Fetch error detail:", {
+        message: err?.message || err,
+        details: err?.details,
+        hint: err?.hint,
+        code: err?.code,
+      });
+      const errorMessage = typeof err === 'object' && err !== null && 'message' in err 
+        ? String(err.message) 
+        : err instanceof Error 
+          ? err.message 
+          : "Gagal memuat data dari database";
+      setError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
   }, [supabase]);
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
@@ -97,6 +132,7 @@ export function useSupabaseData(): UseSupabaseDataReturn {
       user_id: cu.id,
       name: d.name,
       balance: Number(d.balance) || 0,
+      is_primary: d.is_primary || false,
       icon: d.type || "wallet",
       color: d.color || "#6C5CE7",
     }).select().single();
@@ -110,11 +146,13 @@ export function useSupabaseData(): UseSupabaseDataReturn {
   const updateDompet = useCallback(async (id: string, data: { name?: string; color?: string; icon?: string }) => {
     const u: Record<string, unknown> = { updated_at: new Date().toISOString() };
     if (data.name !== undefined) u.name = data.name; if (data.color !== undefined) u.color = data.color; if (data.icon !== undefined) u.icon = data.icon;
-    await supabase.from("wallets").update(u).eq("id", id);
+    const { error } = await supabase.from("wallets").update(u).eq("id", id);
+    if (error) throw new Error(error.message || "Gagal memperbarui dompet");
     setDompets((pp) => pp.map((d) => d.id === id ? { ...d, ...(data.name && { name: data.name }), ...(data.color && { color: data.color }) } : d));
   }, [supabase]);
   const updateDompetBalance = useCallback(async (id: string, balance: number) => {
-    await supabase.from("wallets").update({ balance, updated_at: new Date().toISOString() }).eq("id", id);
+    const { error } = await supabase.from("wallets").update({ balance, updated_at: new Date().toISOString() }).eq("id", id);
+    if (error) throw new Error(error.message || "Gagal memperbarui saldo dompet");
     setDompets((pp) => pp.map((d) => d.id === id ? { ...d, balance } : d));
   }, [supabase]);
 
@@ -145,7 +183,8 @@ export function useSupabaseData(): UseSupabaseDataReturn {
   }, [supabase, fetchAll]);
 
   const editProfile = useCallback(async (fullName: string) => {
-    const { error } = await supabase.auth.updateUser({ data: { full_name: fullName } }); if (error) throw error;
+    const { error } = await supabase.auth.updateUser({ data: { full_name: fullName } });
+    if (error) throw new Error(error.message || "Gagal memperbarui profil");
     const { data: { user: up } } = await supabase.auth.getUser(); if (up) setUser(up);
   }, [supabase]);
 
