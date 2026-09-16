@@ -108,9 +108,14 @@ export function useSupabaseData(): UseSupabaseDataReturn {
 
       setDompets(mappedWallets);
 
+      const walletNameMap = new Map<string, string>();
+      for (const w of mappedWallets) {
+        walletNameMap.set(w.id, w.name);
+      }
+
       const { data: txsData, error: txsError } = await supabase
         .from("transactions")
-        .select("*, wallets!source_wallet(name)")
+        .select("*")
         .eq("user_id", cu.id)
         .order("date", { ascending: false })
         .limit(100);
@@ -122,21 +127,18 @@ export function useSupabaseData(): UseSupabaseDataReturn {
       const txRows = txsData || [];
       setTransactions(
         txRows.map((tx: Record<string, unknown>) => {
-          const wn = tx.wallets;
-          const wName =
-            wn && typeof wn === "object" && wn !== null && "name" in wn
-              ? String((wn as { name: string }).name)
-              : "Dompet";
+          const walletId = (tx.wallet_id as string) || "";
+          const wName = walletNameMap.get(walletId) || "Dompet";
           return {
-            id: tx.id as string,
-            category: tx.category as string,
-            note: (tx.note as string) || (tx.category as string),
+            id: (tx.id as string) || "",
+            category: (tx.category as string) || "Lain-lain",
+            note: (tx.note as string) || (tx.category as string) || "Tanpa catatan",
             dompetName: wName,
             amount: Number(tx.amount) || 0,
             type: (tx.type === "pemasukan" ? "income" : "expense") as "income" | "expense",
-            date: fmtDate(tx.date as string),
-            wallet_id: tx.wallet_id as string,
-            raw_date: tx.date as string,
+            date: fmtDate((tx.date as string) || new Date().toISOString()),
+            wallet_id: walletId,
+            raw_date: (tx.date as string) || new Date().toISOString(),
           };
         })
       );
