@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Catat-in | AI-Powered Voice Financial Bookkeeping",
+  title: "BukuSaku | AI-Powered Voice Financial Bookkeeping",
   description: "Aplikasi pencatatan keuangan pribadi & UMKM berbasis AI",
 };
 

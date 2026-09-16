@@ -90,9 +90,20 @@ export function useSupabaseData(): UseSupabaseDataReturn {
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
   const addDompet = useCallback(async (d: Omit<DompetItem, "id">) => {
-    const { data: { user: cu } } = await supabase.auth.getUser(); if (!cu) return;
-    const { data, error } = await supabase.from("wallets").insert({ user_id: cu.id, name: d.name, balance: d.balance, icon: d.type, color: d.color }).select().single();
-    if (error) throw error;
+    const { data: { user: cu }, error: authErr } = await supabase.auth.getUser();
+    if (authErr) { console.error("Error get user for addDompet:", JSON.stringify(authErr, null, 2)); throw new Error(authErr.message || "Gagal mendapatkan data pengguna"); }
+    if (!cu) throw new Error("Pengguna belum terautentikasi");
+    const { data, error } = await supabase.from("wallets").insert({
+      user_id: cu.id,
+      name: d.name,
+      balance: Number(d.balance) || 0,
+      icon: d.type || "wallet",
+      color: d.color || "#6C5CE7",
+    }).select().single();
+    if (error) {
+      console.error("Error insert wallet:", JSON.stringify(error, null, 2));
+      throw new Error(error.message || "Gagal menambahkan dompet");
+    }
     if (data) setDompets((pp) => [...pp, { id: data.id, name: data.name, balance: Number(data.balance), type: mapType(data.icon), color: data.color, is_primary: data.is_primary }]);
   }, [supabase]);
 

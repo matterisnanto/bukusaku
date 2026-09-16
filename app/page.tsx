@@ -81,8 +81,14 @@ export default function Home() {
         isOpen={isTambahDompetOpen}
         onClose={() => setIsTambahDompetOpen(false)}
         onSave={async (data) => {
-          await addDompet({ name: data.name, balance: data.balance, type: "bank", color: data.color });
-          setIsTambahDompetOpen(false);
+          try {
+            await addDompet({ name: data.name, balance: data.balance, type: data.icon as any, color: data.color });
+            setIsTambahDompetOpen(false);
+          } catch (err) {
+            console.error("Error menambahkan dompet dari beranda:", JSON.stringify(err, null, 2));
+            const msg = err instanceof Error ? err.message : "Gagal menambahkan dompet. Silakan coba lagi.";
+            alert(msg);
+          }
         }}
       />
       <ModalPenyesuaianSaldo

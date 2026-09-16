@@ -173,10 +173,10 @@ export default function PengaturanPage() {
                 <div className="w-9 h-9 rounded-xl bg-gray-800/50 flex items-center justify-center shrink-0">
                   <Bell className="w-4.5 h-4.5 text-gray-400" />
                 </div>
-                <div>
+                {/* <div>
                   <p className="text-xs font-semibold">Aktifkan auto-import dari notifikasi</p>
                   <p className="text-[10px] text-gray-400 mt-0.5 leading-relaxed">Catat-in baca notifikasi bank/e-wallet dan buat draf transaksi otomatis.</p>
-                </div>
+                </div> */}
               </div>
               <Toggle active={autoImport} onToggle={() => setAutoImport(!autoImport)} />
             </div>

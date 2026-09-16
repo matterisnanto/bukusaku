@@ -7,7 +7,7 @@ import { ModalShell } from "./ModalShell";
 interface ModalTambahDompetProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (dompet: { name: string; balance: number; icon: string; color: string }) => void;
+  onSave: (dompet: { name: string; balance: number; icon: string; color: string }) => Promise<void> | void;
 }
 
 const iconOptions = [
@@ -34,18 +34,26 @@ export function ModalTambahDompet({ isOpen, onClose, onSave }: ModalTambahDompet
   const [selectedIcon, setSelectedIcon] = useState("wallet");
   const [selectedColor, setSelectedColor] = useState(colorOptions[0]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    onSave({
-      name,
-      balance: Number(balance.replace(/\D/g, "")) || 0,
-      icon: selectedIcon,
-      color: selectedColor,
-    });
-    setName("");
-    setBalance("");
-    onClose();
+    setSubmitting(true);
+    try {
+      await onSave({
+        name,
+        balance: Number(balance.replace(/\D/g, "")) || 0,
+        icon: selectedIcon,
+        color: selectedColor,
+      });
+      setName("");
+      setBalance("");
+    } catch {
+      // error handled by parent
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -120,9 +128,10 @@ export function ModalTambahDompet({ isOpen, onClose, onSave }: ModalTambahDompet
 
           <button
             type="submit"
-            className="w-full py-2.5 mt-2 rounded-xl bg-[#6C5CE7] hover:bg-[#5A4AD1] text-xs font-semibold text-white shadow-lg transition-colors"
+            disabled={submitting || !name.trim()}
+            className="w-full py-2.5 mt-2 rounded-xl bg-[#6C5CE7] hover:bg-[#5A4AD1] text-xs font-semibold text-white shadow-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Simpan Dompet
+            {submitting ? "Menyimpan..." : "Simpan Dompet"}
           </button>
         </form>
       </div>

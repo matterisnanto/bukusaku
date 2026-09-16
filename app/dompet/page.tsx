@@ -32,9 +32,20 @@ export default function KelolaDompetPage() {
     }
   };
 
+  const [saving, setSaving] = useState(false);
+
   const handleSaveDompet = async (data: { name: string; balance: number; icon: string; color: string }) => {
-    await addDompet({ name: data.name, balance: data.balance, type: data.icon as any, color: data.color });
-    setIsTambahOpen(false);
+    setSaving(true);
+    try {
+      await addDompet({ name: data.name, balance: data.balance, type: data.icon as any, color: data.color });
+      setIsTambahOpen(false);
+    } catch (err) {
+      console.error("Error menambahkan dompet:", JSON.stringify(err, null, 2));
+      const msg = err instanceof Error ? err.message : "Gagal menambahkan dompet. Silakan coba lagi.";
+      alert(msg);
+    } finally {
+      setSaving(false);
+    }
   };
 
 
