@@ -107,7 +107,7 @@ export default function PengaturanPage() {
       </div>
 
       <div className="px-4 py-6 space-y-6">
-        <Link href="#" className="flex items-center justify-between p-4 bg-[#6C5CE7] rounded-2xl shadow-lg shadow-[#6C5CE7]/20">
+        {/* <Link href="#" className="flex items-center justify-between p-4 bg-[#6C5CE7] rounded-2xl shadow-lg shadow-[#6C5CE7]/20">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
               <Monitor className="w-5 h-5 text-white" />
@@ -118,7 +118,7 @@ export default function PengaturanPage() {
             </div>
           </div>
           <ChevronRight className="w-5 h-5 text-white/70" />
-        </Link>
+        </Link> */}
 
         {/* Seksi AKUN & PROFIL */}
         <SettingSection title="Akun & Profil">
@@ -137,12 +137,12 @@ export default function PengaturanPage() {
           <div className="h-px bg-gray-800 mx-4" />
           <SettingItem icon={Zap} title="Tipe Akun" rightElement={<div className="flex items-center gap-2 text-[#6C5CE7] text-xs">Pribadi <Pencil className="w-3 h-3" /></div>} />
           <div className="h-px bg-gray-800 mx-4" />
-          <SettingItem 
+          {/* <SettingItem 
             icon={Star} 
             title="Hapus Iklan & Fitur Pro" 
             subtitle="Mulai dari Rp12.500/bulan" 
             rightElement={<div className="px-2 py-1 bg-[#6C5CE7] rounded-lg text-[10px] font-bold flex items-center gap-1">PRO <ChevronRight className="w-3 h-3" /></div>} 
-          />
+          /> */}
         </SettingSection>
 
         {/* Seksi PENGELOLAAN KEUANGAN */}
@@ -199,7 +199,7 @@ export default function PengaturanPage() {
             <div className="space-y-2.5">
               <div className="flex items-center gap-2">
                 <Moon className="w-3.5 h-3.5 text-gray-400" />
-                <p className="text-[11px] font-bold text-gray-400 uppercase">Tema Aplikasi</p>
+                <p className="text-[11px] font-bold text-gray-400 uppercase">Tema</p>
               </div>
               <div className="grid grid-cols-3 gap-2 bg-[#0B0E14] p-1 rounded-xl border border-gray-800">
                 {["Sistem", "Terang", "Gelap"].map((t) => (
@@ -239,7 +239,7 @@ export default function PengaturanPage() {
               </div>
             </div>
 
-            <div className="space-y-2.5 pt-2">
+            {/* <div className="space-y-2.5 pt-2">
               <div className="flex items-center gap-2">
                 <Layout className="w-3.5 h-3.5 text-gray-400" />
                 <p className="text-[11px] font-bold text-gray-400 uppercase">Mode Ringkasan Widget (4x2)</p>
@@ -254,10 +254,10 @@ export default function PengaturanPage() {
                   <p className="text-[9px] text-gray-400 mt-1">Total aset cair Anda</p>
                 </button>
               </div>
-            </div>
+            </div> */}
           </div>
           <div className="h-px bg-gray-800 mx-4" />
-          <SettingItem icon={ExternalLink} title="Pasang Widget ke Homescreen" rightElement={<ChevronRight className="w-4 h-4 text-gray-600" />} />
+          {/* <SettingItem icon={ExternalLink} title="Pasang Widget ke Homescreen" rightElement={<ChevronRight className="w-4 h-4 text-gray-600" />} /> */}
         </SettingSection>
 
         {/* Seksi KEAMANAN & PRIVASI */}
@@ -268,7 +268,7 @@ export default function PengaturanPage() {
             rightElement={<span className="text-[10px] font-bold text-gray-500">Belum diatur <ChevronRight className="w-3 h-3 inline ml-1" /></span>}
           />
           <div className="h-px bg-gray-800 mx-4" />
-          <div className="p-4 flex items-center justify-between">
+          {/* <div className="p-4 flex items-center justify-between">
             <div className="flex gap-3">
               <div className="w-9 h-9 rounded-xl bg-gray-800/50 flex items-center justify-center">
                 <Fingerprint className="w-4.5 h-4.5 text-gray-400" />
@@ -279,7 +279,7 @@ export default function PengaturanPage() {
               </div>
             </div>
             <Toggle active={biometric} onToggle={() => {}} disabled />
-          </div>
+          </div> */}
           <div className="h-px bg-gray-800 mx-4" />
           <SettingItem icon={Shield} title="Kebijakan Privasi" />
           <div className="h-px bg-gray-800 mx-4" />
@@ -306,13 +306,7 @@ export default function PengaturanPage() {
             <ChevronRight className="w-4 h-4 text-gray-600 group-hover:text-white transition-colors" />
           </button>
           
-          <button className="w-full p-4 rounded-2xl bg-[#6C5CE7]/5 border border-[#6C5CE7]/20 text-left flex items-center justify-between group">
-            <div>
-              <p className="text-xs font-bold text-[#6C5CE7]">Kepo sama app kita yang lain?</p>
-              <p className="text-[10px] text-[#6C5CE7]/60 mt-1">Cek ekosistem AI produktivitas kami</p>
-            </div>
-            <ChevronRight className="w-4 h-4 text-[#6C5CE7]/40 group-hover:text-[#6C5CE7] transition-colors" />
-          </button>
+          
         </div>
 
         <p className="text-center text-[10px] text-gray-600 py-6">
