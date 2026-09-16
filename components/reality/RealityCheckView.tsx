@@ -22,13 +22,17 @@ function CalcCard({ type, icon, title, desc, onOpen }: CalcCardProps) {
 function fmt(v: number) { return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(v); }
 function ModalShell({ title, subtitle, onClose, children }: { title: string; subtitle?: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-md max-h-[85vh] overflow-y-auto bg-[#0B0E14] border border-gray-800 rounded-t-3xl sm:rounded-3xl p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between">
-          <div><h3 className="text-sm font-bold text-white">{title}</h3>{subtitle && <p className="text-[10px] text-gray-400 mt-0.5">{subtitle}</p>}</div>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#131823] border border-gray-800 text-gray-300 hover:bg-gray-800 active:scale-95 transition-all"><X className="w-4 h-4" /></button>
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-fadeIn" onClick={onClose}>
+      <div className="relative w-full max-w-sm bg-[#131823] border border-gray-800/90 rounded-3xl p-6 shadow-2xl max-h-[85vh] overflow-y-auto flex flex-col gap-4 my-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between">
+          <div>
+            <h3 className="text-lg font-bold text-white">{title}</h3>
+            {subtitle && <p className="text-xs text-gray-400 mt-1 leading-relaxed">{subtitle}</p>}
+          </div>
+          <button onClick={onClose} className="w-8 h-8 rounded-full bg-gray-800/60 flex items-center justify-center text-gray-400 hover:text-white active:scale-95 transition-all"><X className="w-4 h-4" /></button>
         </div>
         {children}
+        <button onClick={onClose} className="w-full bg-[#6C5CE7] hover:bg-[#5B4BC4] text-white font-medium py-3 rounded-xl transition-all active:scale-[0.98] text-sm">Tutup</button>
       </div>
     </div>
   );
@@ -47,7 +51,7 @@ function Field({ label, value, onChange, prefix, suffix }: { label: string; valu
   );
 }
 
-function ResultBox({ children }: { children: React.ReactNode }) { return <div className="p-4 rounded-2xl bg-[#6C5CE7]/10 border border-[#6C5CE7]/30 text-center space-y-1">{children}</div>; }
+function ResultBox({ children }: { children: React.ReactNode }) { return <div className="p-4 rounded-2xl bg-[#0B0E14] border border-[#6C5CE7]/30 text-center space-y-1">{children}</div>; }
 
 export function RealityCheckView() {
   const [openCalc, setOpenCalc] = useState<CalcType | null>(null);
