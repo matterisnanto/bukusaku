@@ -4,9 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { BottomNav, TabType } from "@/components/layout/BottomNav";
 import { HeaderSaldo } from "@/components/dashboard/HeaderSaldo";
-import { DompetSlider, DompetItem } from "@/components/dashboard/DompetSlider";
+import { DompetSlider } from "@/components/dashboard/DompetSlider";
 import { QuickActions } from "@/components/dashboard/QuickActions";
-import { RecentTransactions, TransactionItem } from "@/components/dashboard/RecentTransactions";
+import { RecentTransactions } from "@/components/dashboard/RecentTransactions";
 import { ModalTambahDompet } from "@/components/modals/ModalTambahDompet";
 import { ModalPenyesuaianSaldo } from "@/components/modals/ModalPenyesuaianSaldo";
 import { ModalVoiceInput } from "@/components/modals/ModalVoiceInput";
@@ -16,21 +16,12 @@ import { RealityCheckView } from "@/components/reality/RealityCheckView";
 import { ModalScanNota } from "@/components/modals/ModalScanNota";
 import { ModalInputManual } from "@/components/modals/ModalInputManual";
 import { ParsedTransaction } from "@/lib/aiParser";
+import { useSupabaseData } from "@/hooks/useSupabaseData";
 
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<TabType>("beranda");
-  const [dompets, setDompets] = useState<DompetItem[]>([
-    { id: "1", name: "BCA Utama", balance: 8500000, type: "bank", color: "#3B82F6" },
-    { id: "2", name: "Kas Tunai", balance: 1200000, type: "cash", color: "#10B981" },
-    { id: "3", name: "GoPay / OVO", balance: 2800000, type: "ewallet", color: "#6C5CE7" },
-  ]);
-
-  const [transactions, setTransactions] = useState<TransactionItem[]>([
-    { id: "tx-1", category: "makanan", note: "Makan Siang Resto", dompetName: "GoPay / OVO", amount: 45000, type: "expense", date: "Hari ini, 12:30" },
-    { id: "tx-2", category: "gaji", note: "Project Freelance Web", dompetName: "BCA Utama", amount: 3500000, type: "income", date: "Kemarin, 16:00" },
-    { id: "tx-3", category: "transport", note: "Bensin & Parkir", dompetName: "Kas Tunai", amount: 35000, type: "expense", date: "11 Sep, 09:15" },
-  ]);
+  const { dompets, transactions, loading, addDompet, updateDompetBalance, addTransaction } = useSupabaseData();
 
   const [isTambahDompetOpen, setIsTambahDompetOpen] = useState(false);
   const [isPenyesuaianOpen, setIsPenyesuaianOpen] = useState(false);
@@ -41,18 +32,18 @@ export default function Home() {
 
   const totalSaldo = dompets.reduce((acc, curr) => acc + curr.balance, 0);
 
-
-  const handleVoiceSave = (tx: ParsedTransaction) => {
-    const newTx: TransactionItem = {
-      id: Date.now().toString(),
-      category: tx.category,
-      note: tx.note,
-      dompetName: tx.walletName || "Kas Tunai",
-      amount: tx.amount,
-      type: tx.type,
-      date: "Baru saja",
-    };
-    setTransactions((prev) => [newTx, ...prev]);
+  const handleVoiceSave = async (tx: ParsedTransaction) => {
+    try {
+      const walletId = dompets[0]?.id;
+      if (!walletId) return;
+      await addTransaction({
+        wallet_id: walletId,
+        category: tx.category,
+        note: tx.note,
+        amount: tx.amount,
+        type: tx.type === "income" ? "pemasukan" : "pengeluaran",
+      });
+    } catch { /* silent */ }
   };
 
   const handleTabChange = (tab: TabType) => {
@@ -89,16 +80,18 @@ export default function Home() {
       <ModalTambahDompet
         isOpen={isTambahDompetOpen}
         onClose={() => setIsTambahDompetOpen(false)}
-        onSave={(data) => {
-          setDompets((prev) => [...prev, { id: Date.now().toString(), name: data.name, balance: data.balance, type: "bank", color: data.color }]);
+        onSave={async (data) => {
+          await addDompet({ name: data.name, balance: data.balance, type: "bank", color: data.color });
+          setIsTambahDompetOpen(false);
         }}
       />
       <ModalPenyesuaianSaldo
         isOpen={isPenyesuaianOpen}
         dompets={dompets}
         onClose={() => setIsPenyesuaianOpen(false)}
-        onSave={(data) => {
-          setDompets((prev) => prev.map((d) => (d.id === data.dompetId ? { ...d, balance: data.actualBalance } : d)));
+        onSave={async (data) => {
+          await updateDompetBalance(data.dompetId, data.actualBalance);
+          setIsPenyesuaianOpen(false);
         }}
       />
 
@@ -108,20 +101,15 @@ export default function Home() {
         isOpen={isManualOpen}
         dompets={dompets}
         onClose={() => setIsManualOpen(false)}
-        onSave={(tx) => {
-          const dompet = dompets.find((d) => d.id === tx.dompetId);
-          setTransactions((prev) => [
-            {
-              id: Date.now().toString(),
-              category: tx.category,
-              note: tx.note || tx.category,
-              dompetName: dompet ? dompet.name : "Dompet",
-              amount: tx.amount,
-              type: tx.type,
-              date: "Baru saja",
-            },
-            ...prev,
-          ]);
+        onSave={async (tx) => {
+          await addTransaction({
+            wallet_id: tx.dompetId,
+            category: tx.category,
+            note: tx.note || tx.category,
+            amount: tx.amount,
+            type: tx.type === "income" ? "pemasukan" : "pengeluaran",
+          });
+          setIsManualOpen(false);
         }}
       />
       <BottomNav activeTab={activeTab} setActiveTab={handleTabChange} />

@@ -101,14 +101,14 @@ export function RealityCheckView() {
     <div className="w-full min-h-screen max-w-md mx-auto bg-[#0B0E14] text-white flex flex-col relative px-4 pt-4 pb-28">
       <div className="space-y-4">
         <div><h1 className="text-xl font-bold text-white">Reality Check 🔥</h1><p className="text-xs text-gray-400 mb-4">Jujur tanpa filter soal keuanganmu</p></div>
-        <div><p className="text-xs text-gray-400 mb-2">Berdasarkan data pengeluaranmu bulan ini</p>
+        {/* <div><p className="text-xs text-gray-400 mb-2">Berdasarkan data pengeluaranmu bulan ini</p>
           <div className="bg-[#131823] border border-gray-800 rounded-2xl p-4 shadow-md space-y-3">
             <div className="flex items-start gap-3"><div className="w-10 h-10 rounded-full bg-[#6C5CE7]/20 flex items-center justify-center flex-shrink-0"><BarChart3 className="w-5 h-5 text-[#6C5CE7]" /></div><p className="text-xs text-gray-200 leading-relaxed pt-0.5">Dompetmu aman sejauh ini! Tapi yakin nggak ada kategori pengeluaran yang mau kamu tes ombak? 😈</p></div>
             <button className="w-full py-2.5 rounded-xl bg-[#6C5CE7] hover:bg-[#5A4AD1] text-xs font-bold text-white active:scale-95 transition-all flex items-center justify-center gap-2">🔍 Pilih Kategoriku Sendiri</button>
           </div>
-        </div>
+        </div> */}
         <div>
-          <p className="text-xs text-gray-400 mb-3">Mainkan, hitung, dan share ke temanmu</p>
+          {/* <p className="text-xs text-gray-400 mb-3">Mainkan, hitung, dan share ke temanmu</p> */}
           <div className="space-y-3"><h3 className="text-xs font-bold text-white">💸 Keuangan</h3><div className="grid grid-cols-2 gap-3">
             <CalcCard type="pemborosan-uang" onOpen={handleOpen} title="Pemborosan Uang" desc="Pengeluaran harian → kerugian tahunan" icon={{ bg: "bg-[#EF4444]/15", node: <Wallet className="w-4 h-4 text-[#EF4444]" /> }} />
             <CalcCard type="jebakan-langganan" onOpen={handleOpen} title="Jebakan Langganan" desc="Langganan bulanan → total tahunan" icon={{ bg: "bg-[#F59E0B]/15", node: <Repeat className="w-4 h-4 text-[#F59E0B]" /> }} />

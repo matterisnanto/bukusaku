@@ -22,7 +22,7 @@ export function ReportView() {
   return (
     <div className="flex-1 px-4 py-5 space-y-5 text-white">
       <div className="flex items-center justify-between">
-        <h1 className="text-base font-bold">Laporan Alur Kas</h1>
+        <h1 className="text-base font-bold">Laporan Kas</h1>
         <div className="flex bg-[#131823] p-1 rounded-xl border border-gray-800 text-[11px]">
           {["Harian", "Mingguan", "Bulanan"].map((item) => (
             <button

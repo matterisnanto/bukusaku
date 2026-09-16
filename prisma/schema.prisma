@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now()) @map("created_at")
+  wallets   Wallet[]
+  categories    Category[]
+  transactions  Transaction[]
+  budgets       Budget[]
+  savingsGoals  SavingsGoal[]
+
+  @@map("users")
+}
+
+model Wallet {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  name      String   @db.VarChar(100)
+  balance   Decimal  @default(0) @db.Decimal(15, 2)
+  isPrimary Boolean  @default(false) @map("is_primary")
+  icon      String   @default("wallet") @db.VarChar(50)
+  color     String   @default("#6C5CE7") @db.VarChar(20)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceTransactions  Transaction[] @relation("SourceWallet")
+  targetTransactions  Transaction[] @relation("TargetWallet")
+
+  @@map("wallets")
+}
+
+model Category {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  name      String   @db.VarChar(50)
+  type      String   @db.VarChar(20) // pemasukan | pengeluaran | both
+  icon      String?  @default("tag") @db.VarChar(50)
+  color     String?  @default("#9CA3AF") @db.VarChar(20)
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("categories")
+}
+
+model Transaction {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  walletId         String   @map("wallet_id") @db.Uuid
+  targetWalletId   String?  @map("target_wallet_id") @db.Uuid
+  type             String   @db.VarChar(20) // pemasukan | pengeluaran | transfer | penyesuaian
+  amount           Decimal  @db.Decimal(15, 2)
+  adminFee         Decimal  @default(0) @map("admin_fee") @db.Decimal(15, 2)
+  category         String   @db.VarChar(50)
+  note             String?
+  receiptUrl       String?  @map("receipt_url")
+  date             DateTime @default(now())
+  createdAt        DateTime @default(now()) @map("created_at")
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceWallet     Wallet   @relation("SourceWallet", fields: [walletId], references: [id], onDelete: Cascade)
+  targetWallet     Wallet?  @relation("TargetWallet", fields: [targetWalletId], references: [id], onDelete: SetNull)
+
+  @@map("transactions")
+}
+
+model Budget {
+  id           String  @id @default(uuid()) @db.Uuid
+  userId       String  @map("user_id") @db.Uuid
+  category     String  @db.VarChar(50)
+  monthlyLimit Decimal @map("monthly_limit") @db.Decimal(15, 2)
+  createdAt    DateTime @default(now()) @map("created_at")
+  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, category])
+  @@map("budgets")
+}
+
+model SavingsGoal {
+  id            String  @id @default(uuid()) @db.Uuid
+  userId        String  @map("user_id") @db.Uuid
+  title         String  @db.VarChar(100)
+  targetAmount  Decimal @map("target_amount") @db.Decimal(15, 2)
+  currentAmount Decimal @default(0) @map("current_amount") @db.Decimal(15, 2)
+  deadline      DateTime?
+  createdAt     DateTime @default(now()) @map("created_at")
+  user          User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("savings_goals")
+}
