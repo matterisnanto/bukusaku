@@ -59,7 +59,7 @@ function RiwayatContent() {
           placeholder="Cari transaksi..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 text-xs rounded-xl bg-[#131823] border border-gray-800 text-white"
+          className="w-full pl-10 mb-2 pr-4 py-2 text-xs rounded-xl bg-[#131823] border border-gray-800 text-white"
         />
       </div>
 
