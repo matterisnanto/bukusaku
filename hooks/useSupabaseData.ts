@@ -262,31 +262,60 @@ export function useSupabaseData(): UseSupabaseDataReturn {
   }, [supabase, fetchAll]);
 
   const transferBetweenWallets = useCallback(async (fromId: string, toId: string, amount: number, adminFee: number, note?: string, date?: string) => {
+    // ── Validasi: dompet asal & tujuan tidak boleh sama ──
     if (fromId === toId) throw new Error("Dompet asal dan tujuan tidak boleh sama");
 
+    // ── Autentikasi ──
     const { data: { user: cu }, error: authError } = await supabase.auth.getUser();
     if (authError || !cu) throw new Error("Pengguna belum terautentikasi");
 
-    // Validasi saldo
+    // ── Validasi: saldo mencukupi ──
     const fromWallet = dompets.find(d => d.id === fromId);
+    const toWallet = dompets.find(d => d.id === toId);
     if (!fromWallet) throw new Error("Dompet asal tidak ditemukan");
+    if (!toWallet) throw new Error("Dompet tujuan tidak ditemukan");
     if (fromWallet.balance < (amount + adminFee)) {
       throw new Error(`Saldo tidak mencukupi. Saldo saat ini: Rp ${fromWallet.balance.toLocaleString("id-ID")}`);
     }
+
+    // ── Payload transaksi (sesuai skema DB) ──
+    const numAmount = Number(amount);
+    const numFee = Number(adminFee) || 0;
+    const txDate = date || new Date().toISOString();
 
     const ins: Record<string, unknown> = {
       user_id: cu.id,
       wallet_id: fromId,
       target_wallet_id: toId,
       type: "transfer",
-      amount,
-      admin_fee: adminFee,
+      amount: numAmount,
+      admin_fee: numFee,
       category: "Transfer Antar Dompet",
       note: note || "Transfer antar dompet",
+      date: txDate,
     };
-    if (date) ins.date = date;
+
+    // ── Insert transaksi (DB trigger otomatis adjust saldo jika ada) ──
     const { error } = await supabase.from("transactions").insert(ins);
     if (error) throw new Error("Gagal melakukan transfer: " + error.message);
+
+    // ── Update saldo kedua dompet secara eksplisit (fallback jika trigger tidak ada) ──
+    const sourceNewBalance = Number(fromWallet.balance) - numAmount - numFee;
+    const targetNewBalance = Number(toWallet.balance) + numAmount;
+
+    const { error: srcErr } = await supabase
+      .from("wallets")
+      .update({ balance: sourceNewBalance, updated_at: new Date().toISOString() })
+      .eq("id", fromId);
+    if (srcErr) console.error("Gagal update saldo dompet asal:", srcErr.message);
+
+    const { error: tgtErr } = await supabase
+      .from("wallets")
+      .update({ balance: targetNewBalance, updated_at: new Date().toISOString() })
+      .eq("id", toId);
+    if (tgtErr) console.error("Gagal update saldo dompet tujuan:", tgtErr.message);
+
+    // ── Refresh semua data agar UI sinkron ──
     await fetchAll();
   }, [supabase, fetchAll, dompets]);
 
