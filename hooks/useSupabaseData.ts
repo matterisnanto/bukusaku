@@ -21,6 +21,7 @@ export interface UseSupabaseDataReturn {
   addTransaction: (tx: { wallet_id: string; category: string; note?: string; amount: number; type: "pemasukan" | "pengeluaran"; date?: string }) => Promise<void>;
   updateTransaction: (id: string, data: { type?: "pemasukan" | "pengeluaran"; amount?: number; category?: string; note?: string; wallet_id?: string; date?: string }) => Promise<void>;
   deleteTransaction: (id: string) => Promise<void>;
+  deleteWallet: (id: string) => Promise<void>;
   transferBetweenWallets: (fromId: string, toId: string, amount: number, adminFee: number, note?: string, date?: string) => Promise<void>;
   editProfile: (fullName: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -254,19 +255,40 @@ export function useSupabaseData(): UseSupabaseDataReturn {
     await fetchAll();
   }, [supabase, fetchAll]);
 
+  const deleteWallet = useCallback(async (id: string) => {
+    const { error } = await supabase.from("wallets").delete().eq("id", id);
+    if (error) throw new Error("Gagal menghapus dompet: " + error.message);
+    await fetchAll();
+  }, [supabase, fetchAll]);
+
   const transferBetweenWallets = useCallback(async (fromId: string, toId: string, amount: number, adminFee: number, note?: string, date?: string) => {
+    if (fromId === toId) throw new Error("Dompet asal dan tujuan tidak boleh sama");
+
     const { data: { user: cu }, error: authError } = await supabase.auth.getUser();
     if (authError || !cu) throw new Error("Pengguna belum terautentikasi");
+
+    // Validasi saldo
+    const fromWallet = dompets.find(d => d.id === fromId);
+    if (!fromWallet) throw new Error("Dompet asal tidak ditemukan");
+    if (fromWallet.balance < (amount + adminFee)) {
+      throw new Error(`Saldo tidak mencukupi. Saldo saat ini: Rp ${fromWallet.balance.toLocaleString("id-ID")}`);
+    }
+
     const ins: Record<string, unknown> = {
-      user_id: cu.id, wallet_id: fromId, target_wallet_id: toId,
-      type: "transfer", amount, admin_fee: adminFee,
-      category: "transfer", note: note || "Transfer antar dompet",
+      user_id: cu.id,
+      wallet_id: fromId,
+      target_wallet_id: toId,
+      type: "transfer",
+      amount,
+      admin_fee: adminFee,
+      category: "Transfer Antar Dompet",
+      note: note || "Transfer antar dompet",
     };
     if (date) ins.date = date;
     const { error } = await supabase.from("transactions").insert(ins);
     if (error) throw new Error("Gagal melakukan transfer: " + error.message);
     await fetchAll();
-  }, [supabase, fetchAll]);
+  }, [supabase, fetchAll, dompets]);
 
   const editProfile = useCallback(async (fullName: string) => {
     const { error } = await supabase.auth.updateUser({ data: { full_name: fullName } });
@@ -287,7 +309,7 @@ export function useSupabaseData(): UseSupabaseDataReturn {
     loading, error,
     refresh: fetchAll,
     addDompet, updateDompet, updateDompetBalance,
-    addTransaction, updateTransaction, deleteTransaction,
+    addTransaction, updateTransaction, deleteTransaction, deleteWallet,
     transferBetweenWallets, editProfile, signOut,
   };
 }

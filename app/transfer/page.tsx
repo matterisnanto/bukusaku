@@ -175,6 +175,18 @@ export default function TransferPage() {
     return formatCurrency(Number(amount) || 0);
   }, [amount]);
 
+  const totalCost = useMemo(() => {
+    return (Number(amount) || 0) + adminFee;
+  }, [amount, adminFee]);
+
+  const selectedFromWallet = useMemo(() => {
+    return dompets.find(d => d.id === fromId);
+  }, [dompets, fromId]);
+
+  const isInsufficientBalance = useMemo(() => {
+    return selectedFromWallet ? totalCost > selectedFromWallet.balance : false;
+  }, [selectedFromWallet, totalCost]);
+
   const availableToDompets = dompets.filter((d) => d.id !== fromId);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -185,7 +197,8 @@ export default function TransferPage() {
     setIsSubmitting(true);
     try {
       await transferBetweenWallets(fromId, toId, numAmount, adminFee, note || undefined, selectedDate.toISOString());
-      router.back();
+      router.refresh();
+      router.push("/dompet");
     } catch (err) {
       alert("Gagal melakukan transfer: " + (err instanceof Error ? err.message : String(err)));
     } finally {
@@ -398,9 +411,16 @@ export default function TransferPage() {
 
         {/* Tombol Simpan Transaksi */}
         <div className="fixed bottom-5 left-0 right-0 max-w-md mx-auto px-4 pb-3 pt-2 bg-[#0B0E14]/90 backdrop-blur-md z-20">
+          {isInsufficientBalance && totalCost > 0 && (
+            <div className="mb-2 p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-center">
+              <p className="text-[11px] text-red-400 font-medium">
+                Saldo {selectedFromWallet?.name} tidak mencukupi. Butuh {formatCurrency(totalCost)}, tersedia {formatCurrency(selectedFromWallet?.balance || 0)}
+              </p>
+            </div>
+          )}
           <button
             type="submit"
-            disabled={!amount || Number(amount) <= 0 || fromId === toId || isSubmitting}
+            disabled={!amount || Number(amount) <= 0 || fromId === toId || isSubmitting || isInsufficientBalance}
             className="w-full py-4 rounded-2xl bg-[#6C5CE7] hover:bg-[#5A4AD1] disabled:bg-gray-800 disabled:text-gray-500 text-sm font-bold text-white shadow-xl shadow-[#6C5CE7]/25 transition-all flex items-center justify-center gap-2 active:scale-[0.99]"
           >
             <Check className="w-4 h-4 stroke-[3]" />

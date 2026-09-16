@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { ArrowLeft, MoreVertical, Eye, EyeOff, ArrowRightLeft, SlidersHorizontal, Plus, CreditCard, Banknote, Wallet, ArrowDownLeft, ArrowUpRight } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { ArrowLeft, MoreVertical, Eye, EyeOff, ArrowRightLeft, SlidersHorizontal, Plus, CreditCard, Banknote, Wallet, ArrowDownLeft, ArrowUpRight, Trash2 } from "lucide-react";
 import { DompetItem } from "@/lib/types/database";
 import { ModalPenyesuaianSaldo } from "@/components/modals/ModalPenyesuaianSaldo";
 import { ModalInputManual } from "@/components/modals/ModalInputManual";
@@ -11,10 +11,13 @@ import { useSupabaseData } from "@/hooks/useSupabaseData";
 
 export default function DetailDompetPage() {
   const { id } = useParams();
-  const { dompets, transactions, updateDompetBalance, addTransaction } = useSupabaseData();
+  const router = useRouter();
+  const { dompets, transactions, updateDompetBalance, addTransaction, deleteWallet } = useSupabaseData();
   const [hideSaldo, setHideSaldo] = useState(false);
   const [isPenyesuaianOpen, setIsPenyesuaianOpen] = useState(false);
   const [isManualOpen, setIsManualOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const dompet = dompets.find((d) => d.id === id);
   const isMain = dompet?.is_primary;
@@ -28,6 +31,19 @@ export default function DetailDompetPage() {
   const handlePenyesuaian = async (data: { dompetId: string; actualBalance: number }) => {
     await updateDompetBalance(data.dompetId, data.actualBalance);
     setIsPenyesuaianOpen(false);
+  };
+
+  const handleDeleteWallet = async () => {
+    setIsDeleting(true);
+    try {
+      await deleteWallet(id as string);
+      setIsDeleteModalOpen(false);
+      router.push("/dompet");
+    } catch (err) {
+      alert("Gagal menghapus dompet: " + (err instanceof Error ? err.message : String(err)));
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   if (!dompet) {
@@ -136,6 +152,17 @@ export default function DetailDompetPage() {
             </div>
           )}
         </div>
+
+        {/* Hapus Dompet */}
+        {!isMain && (
+          <button
+            onClick={() => setIsDeleteModalOpen(true)}
+            className="w-full py-3 rounded-xl bg-red-500/10 text-red-500 border border-red-500/30 hover:bg-red-500/20 font-medium text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.99]"
+          >
+            <Trash2 className="w-4 h-4" />
+            Hapus Dompet
+          </button>
+        )}
       </div>
 
       {/* Modals */}
@@ -144,6 +171,42 @@ export default function DetailDompetPage() {
         await addTransaction({ wallet_id: id as string, category: tx.category, note: tx.note, amount: tx.amount, type: tx.type === "income" ? "pemasukan" : "pengeluaran" });
         setIsManualOpen(false);
       }} />
+
+      {/* Modal Konfirmasi Hapus Dompet */}
+      {isDeleteModalOpen && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="w-full max-w-sm bg-[#131823] border border-gray-800 rounded-2xl p-6 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center">
+                <Trash2 className="w-5 h-5 text-red-500" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-white">Hapus Dompet</h3>
+                <p className="text-[10px] text-gray-400 mt-0.5">Tindakan ini tidak dapat dibatalkan</p>
+              </div>
+            </div>
+            <p className="text-xs text-gray-300 leading-relaxed">
+              Apakah Anda yakin ingin menghapus dompet <span className="font-bold text-white">{dompet?.name}</span>? Seluruh riwayat transaksi terkait dompet ini akan ikut terhapus.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setIsDeleteModalOpen(false)}
+                disabled={isDeleting}
+                className="flex-1 py-3 rounded-xl bg-[#0B0E14] border border-gray-800 text-gray-300 text-xs font-semibold hover:bg-gray-800 transition-colors disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                onClick={handleDeleteWallet}
+                disabled={isDeleting}
+                className="flex-1 py-3 rounded-xl bg-red-500 text-white text-xs font-semibold hover:bg-red-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+              >
+                {isDeleting ? "Menghapus..." : "Ya, Hapus"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
