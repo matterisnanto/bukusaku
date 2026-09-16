@@ -88,24 +88,25 @@ export function useSupabaseData(): UseSupabaseDataReturn {
       const { data: walletsData, error: walletsError } = await supabase
         .from("wallets")
         .select("*")
-        .eq("user_id", cu.id)
-        .order("is_primary", { ascending: false });
+        .eq("user_id", cu.id);
 
       if (walletsError) {
         throw new Error("Gagal mengambil data dompet: " + walletsError.message);
       }
 
       const walletRows = walletsData || [];
-      setDompets(
-        walletRows.map((w2: Record<string, unknown>) => ({
-          id: w2.id as string,
-          name: w2.name as string,
-          balance: Number(w2.balance) || 0,
-          type: mapType(w2.icon as string),
-          color: w2.color as string,
-          is_primary: (w2.is_primary as boolean) ?? false,
-        }))
-      );
+      const mappedWallets = walletRows.map((w2: Record<string, unknown>) => ({
+        id: (w2.id as string) || "",
+        name: (w2.name as string) || "Dompet Tanpa Nama",
+        balance: Number(w2.balance) || 0,
+        type: mapType((w2.icon as string) || "wallet"),
+        color: (w2.color as string) || "#6C5CE7",
+        is_primary: Boolean(w2.is_primary ?? false),
+      }));
+
+      mappedWallets.sort((a, b) => (b.is_primary ? 1 : 0) - (a.is_primary ? 1 : 0));
+
+      setDompets(mappedWallets);
 
       const { data: txsData, error: txsError } = await supabase
         .from("transactions")
@@ -188,8 +189,12 @@ export function useSupabaseData(): UseSupabaseDataReturn {
     if (error) throw new Error("Gagal menambahkan dompet: " + error.message);
     if (data) {
       setDompets((prev) => [...prev, {
-        id: data.id, name: data.name, balance: Number(data.balance) || 0,
-        type: mapType(data.icon), color: data.color, is_primary: data.is_primary,
+        id: (data.id as string) || "",
+        name: (data.name as string) || d.name || "Dompet Tanpa Nama",
+        balance: Number(data.balance) || 0,
+        type: mapType((data.icon as string) || d.type || "wallet"),
+        color: (data.color as string) || d.color || "#6C5CE7",
+        is_primary: Boolean((data as Record<string, unknown>).is_primary ?? d.is_primary ?? false),
       }]);
     }
   }, [supabase]);
