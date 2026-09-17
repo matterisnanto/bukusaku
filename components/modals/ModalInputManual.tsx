@@ -176,7 +176,7 @@ export function ModalInputManual({
                       key={d.id}
                       type="button"
                       onClick={() => setWalletId(d.id)}
-                      className={p-3 rounded-2xl border text-left transition-all }
+                      className={p-3 rounded-2xl border text-left transition-all \}
                     >
                       <p className="text-[10px] font-bold text-white truncate">{d.name}</p>
                       <p className="text-[9px] text-gray-500 mt-0.5">Rp {d.balance.toLocaleString("id-ID")}</p>
@@ -196,7 +196,7 @@ export function ModalInputManual({
                         key={d.id}
                         type="button"
                         onClick={() => setTargetWalletId(d.id)}
-                        className={p-3 rounded-2xl border text-left transition-all }
+                        className={p-3 rounded-2xl border text-left transition-all \}
                       >
                         <p className="text-[10px] font-bold text-white truncate">{d.name}</p>
                         <p className="text-[9px] text-gray-500 mt-0.5">Rp {d.balance.toLocaleString("id-ID")}</p>
@@ -225,7 +225,7 @@ export function ModalInputManual({
                         key={cat.name}
                         type="button"
                         onClick={() => setCategory(cat.name)}
-                        className={lex flex-col items-center gap-1.5 transition-transform active:scale-90 }
+                        className={lex flex-col items-center gap-1.5 transition-transform active:scale-90 \}
                       >
                         <div className="w-10 h-10 rounded-full flex items-center justify-center text-white" style={{ backgroundColor: cat.color }}>
                           <cat.icon className="w-5 h-5" />
