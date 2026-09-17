@@ -54,9 +54,11 @@ export interface TransactionItem {
   note: string;
   dompetName: string;
   amount: number;
-  type: "income" | "expense";
+  adminFee?: number;
+  type: "income" | "expense" | "transfer";
   date: string;
   wallet_id?: string;
+  target_wallet_id?: string | null;
   raw_date?: string;
 }
 
@@ -79,14 +81,22 @@ export function mapDbWalletToApp(w: DbWallet): DompetItem {
 }
 
 export function mapDbTransactionToApp(tx: DbTransaction): TransactionItem {
+  let type: "income" | "expense" | "transfer" = "expense";
+  if (tx.type === "pemasukan") type = "income";
+  else if (tx.type === "transfer") type = "transfer";
+
   return {
     id: tx.id,
     category: tx.category,
     note: tx.note || tx.category,
     dompetName: tx.wallet_name || "Dompet",
     amount: Number(tx.amount),
-    type: tx.type === "pemasukan" ? "income" : "expense",
+    adminFee: Number(tx.admin_fee || 0),
+    type,
     date: formatRelativeDate(tx.date),
+    wallet_id: tx.wallet_id,
+    target_wallet_id: tx.target_wallet_id,
+    raw_date: tx.date,
   };
 }
 

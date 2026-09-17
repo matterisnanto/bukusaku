@@ -130,15 +130,21 @@ export function useSupabaseData(): UseSupabaseDataReturn {
         txRows.map((tx: Record<string, unknown>) => {
           const walletId = (tx.wallet_id as string) || "";
           const wName = walletNameMap.get(walletId) || "Dompet";
+          let type: "income" | "expense" | "transfer" = "expense";
+          if (tx.type === "pemasukan") type = "income";
+          else if (tx.type === "transfer") type = "transfer";
+
           return {
             id: (tx.id as string) || "",
             category: (tx.category as string) || "Lain-lain",
             note: (tx.note as string) || (tx.category as string) || "Tanpa catatan",
             dompetName: wName,
             amount: Number(tx.amount) || 0,
-            type: (tx.type === "pemasukan" ? "income" : "expense") as "income" | "expense",
+            adminFee: Number(tx.admin_fee) || 0,
+            type,
             date: fmtDate((tx.date as string) || new Date().toISOString()),
             wallet_id: walletId,
+            target_wallet_id: (tx.target_wallet_id as string) || null,
             raw_date: (tx.date as string) || new Date().toISOString(),
           };
         })
@@ -151,20 +157,24 @@ export function useSupabaseData(): UseSupabaseDataReturn {
       const monthlyTxs = txRows.filter(
         (tx: Record<string, unknown>) =>
           (tx.date as string) >= monthStart &&
-          (tx.date as string) <= monthEnd &&
-          (tx.type === "pemasukan" || tx.type === "pengeluaran")
+          (tx.date as string) <= monthEnd
       );
 
-      setTotalPemasukan(
-        monthlyTxs
-          .filter((tx: Record<string, unknown>) => tx.type === "pemasukan")
-          .reduce((acc: number, tx: Record<string, unknown>) => acc + (Number(tx.amount) || 0), 0)
-      );
-      setTotalPengeluaran(
-        monthlyTxs
-          .filter((tx: Record<string, unknown>) => tx.type === "pengeluaran")
-          .reduce((acc: number, tx: Record<string, unknown>) => acc + (Number(tx.amount) || 0), 0)
-      );
+      const calcPemasukan = monthlyTxs
+        .filter((tx: Record<string, unknown>) => tx.type === "pemasukan")
+        .reduce((acc: number, tx: Record<string, unknown>) => acc + (Number(tx.amount) || 0), 0);
+
+      const calcPengeluaran = monthlyTxs.reduce((acc: number, tx: Record<string, unknown>) => {
+        if (tx.type === "pengeluaran") {
+          return acc + (Number(tx.amount) || 0);
+        } else if (tx.type === "transfer") {
+          return acc + (Number(tx.admin_fee) || 0);
+        }
+        return acc;
+      }, 0);
+
+      setTotalPemasukan(calcPemasukan);
+      setTotalPengeluaran(calcPengeluaran);
     } catch (err: unknown) {
       const message = extractErrorMessage(err);
       console.error("Fetch error detail:", message, (err as Record<string, unknown>)?.stack ?? "");

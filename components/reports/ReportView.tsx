@@ -35,16 +35,29 @@ export function ReportView({ transactions, wallets }: ReportViewProps) {
     [filteredData]
   );
   const totalKeluar = useMemo(
-    () => filteredData.filter((t) => t.type === "expense").reduce((a, c) => a + Number(c.amount), 0),
+    () => filteredData.reduce((acc, t) => {
+      if (t.type === "expense") return acc + Number(t.amount);
+      if (t.type === "transfer") return acc + Number(t.adminFee || 0);
+      return acc;
+    }, 0),
     [filteredData]
   );
   const labaBersih = totalMasuk - totalKeluar;
 
   const categoryBreakdown = useMemo(() => {
-    const expenses = filteredData.filter((t) => t.type === "expense");
-    const total = expenses.reduce((a, c) => a + Number(c.amount), 0);
     const map: Record<string, number> = {};
-    expenses.forEach((tx) => { map[tx.category] = (map[tx.category] || 0) + Number(tx.amount); });
+    
+    filteredData.forEach((tx) => {
+      if (tx.type === "expense") {
+        map[tx.category] = (map[tx.category] || 0) + Number(tx.amount);
+      } else if (tx.type === "transfer" && (tx.adminFee || 0) > 0) {
+        const catName = "Biaya Transfer";
+        map[catName] = (map[catName] || 0) + Number(tx.adminFee || 0);
+      }
+    });
+
+    const total = Object.values(map).reduce((a, b) => a + b, 0);
+
     return Object.entries(map)
       .map(([name, amount]) => ({ name, amount, percentage: total > 0 ? Math.round((amount / total) * 100) : 0, color: getCatColor(name) }))
       .sort((a, b) => b.amount - a.amount);
@@ -128,22 +141,30 @@ export function ReportView({ transactions, wallets }: ReportViewProps) {
         ) : groupedTx.map(([dateLabel, txs]) => (
           <div key={dateLabel} className="space-y-2">
             <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">{dateLabel}</p>
-            {txs.map((tx) => (
-              <div key={tx.id} className="flex items-center justify-between py-1.5 border-b border-gray-800/50 last:border-0">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${tx.type === "income" ? "bg-[#10B981]/10" : "bg-[#EF4444]/10"}`}>
-                    <span className="text-xs">{tx.type === "income" ? "↑" : "↓"}</span>
+            {txs.map((tx) => {
+              const isIncome = tx.type === "income";
+              const isTransfer = tx.type === "transfer";
+              const displayAmount = isTransfer ? (tx.adminFee || 0) : tx.amount;
+              const targetWallet = isTransfer ? wallets.find(w => w.id === tx.target_wallet_id) : null;
+              const displayCategory = isTransfer ? `Transfer ke ${targetWallet?.name || "Dompet"}` : tx.category;
+
+              return (
+                <div key={tx.id} className="flex items-center justify-between py-1.5 border-b border-gray-800/50 last:border-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${isIncome ? "bg-[#10B981]/10" : "bg-[#EF4444]/10"}`}>
+                      <span className="text-xs">{isIncome ? "↑" : (isTransfer && displayAmount === 0 ? "⇄" : "↓")}</span>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-white truncate">{displayCategory}</p>
+                      <p className="text-[10px] text-gray-500 truncate">{tx.note || "-"}</p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium text-white truncate">{tx.category}</p>
-                    <p className="text-[10px] text-gray-500 truncate">{tx.note || "-"}</p>
-                  </div>
+                  <span className={`text-xs font-semibold flex-shrink-0 ml-2 ${isIncome ? "text-[#10B981]" : "text-[#EF4444]"}`}>
+                    {isIncome ? "+" : "-"}{fmt(Number(displayAmount))}
+                  </span>
                 </div>
-                <span className={`text-xs font-semibold flex-shrink-0 ml-2 ${tx.type === "income" ? "text-[#10B981]" : "text-[#EF4444]"}`}>
-                  {tx.type === "income" ? "+" : "-"}{fmt(Number(tx.amount))}
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         ))}
       </div>
