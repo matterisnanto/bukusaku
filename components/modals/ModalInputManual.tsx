@@ -233,7 +233,7 @@ export function ModalInputManual({
                         key={cat.name}
                         type="button"
                         onClick={() => setCategory(cat.name)}
-                        className={lex flex-col items-center gap-1.5 transition-transform active:scale-90}
+                        className="flex flex-col items-center gap-1.5 transition-transform active:scale-90"
                       >
                         <div className="w-10 h-10 rounded-full flex items-center justify-center text-white" style={{ backgroundColor: cat.color }}>
                           <cat.icon className="w-5 h-5" />
