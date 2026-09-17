@@ -110,9 +110,6 @@ export function ModalInputManual({
   if (!isOpen) return null;
 
   return (
-
-
-  return (
     <div className="fixed inset-0 z-[150] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4">
       <div className="w-full max-w-md bg-[#131823] border-t sm:border border-gray-800 rounded-t-[2.5rem] sm:rounded-[2rem] overflow-hidden">
         <div className="p-5 space-y-5">
@@ -285,6 +282,4 @@ export function ModalInputManual({
       </div>
     </div>
   );
-}
-    );
-}
+}
