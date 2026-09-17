@@ -29,7 +29,7 @@ const CATEGORIES = [
   { name: "Lainnya", icon: HelpCircle, color: "#9CA3AF" },
 ];
 
-type TransType = "income" | "expense" | "transfer" | "adjustment";
+type TransType = "income" | "expense";
 
 export function ModalInputManual({
   isOpen,
@@ -42,8 +42,8 @@ export function ModalInputManual({
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState(CATEGORIES[0].name);
   const [walletId, setWalletId] = useState(dompets[0]?.id || "");
-  const [targetWalletId, setTargetWalletId] = useState(dompets[1]?.id || dompets[0]?.id || "");
-  const [adminFee, setAdminFee] = useState("0");
+  
+  
   const [note, setNote] = useState("");
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -62,7 +62,7 @@ export function ModalInputManual({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const numAmount = Number(amount.replace(/\D/g, "")) || 0;
-    if (numAmount <= 0 && type !== "adjustment") return;
+    if (numAmount <= 0) return;
 
     setIsSubmitting(true);
     try {
@@ -75,18 +75,7 @@ export function ModalInputManual({
           type: type === "income" ? "pemasukan" : "pengeluaran",
           date: new Date(date).toISOString(),
         });
-      } else if (type === "transfer") {
-        await transferBetweenWallets(
-          walletId,
-          targetWalletId,
-          numAmount,
-          Number(adminFee) || 0,
-          note || "Transfer Antar Dompet",
-          new Date(date).toISOString()
-        );
-      } else if (type === "adjustment") {
-        await updateDompetBalance(walletId, numAmount);
-      }
+      }  
 
       await refresh();
       if (onSave) onSave({ type, amount: numAmount, category, dompetId: walletId, note, date });
@@ -103,7 +92,7 @@ export function ModalInputManual({
   const handleClose = () => {
     setAmount("");
     setNote("");
-    setAdminFee("0");
+    
     onClose();
   };
 
@@ -168,7 +157,7 @@ export function ModalInputManual({
             <div className="space-y-4 max-h-[40vh] overflow-y-auto pr-1 no-scrollbar">
               <div className="space-y-2">
                 <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <Wallet className="w-3 h-3" /> {type === "transfer" ? "Dari Dompet" : "Gunakan Dompet"}
+                  <Wallet className="w-3 h-3" /> {false ? "Dari Dompet" : "Gunakan Dompet"}
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {dompets.map((d) => (
@@ -189,7 +178,7 @@ export function ModalInputManual({
                 </div>
               </div>
 
-              {type === "transfer" && (
+              {false && (
                 <div className="space-y-2">
                   <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
                     <ArrowLeftRight className="w-3 h-3" /> Ke Dompet Tujuan
@@ -199,9 +188,9 @@ export function ModalInputManual({
                       <button
                         key={d.id}
                         type="button"
-                        onClick={() => setTargetWalletId(d.id)}
+                        onClick={() => setWalletId(d.id)}
                         className={`p-3 rounded-2xl border text-left transition-all ${
-                          targetWalletId === d.id
+                          walletId === d.id
                             ? "border-[#10B981] bg-[#10B981]/10 text-white"
                             : "border-gray-800 bg-[#0B0E14] text-gray-400 hover:border-gray-700"
                         }`}
@@ -215,8 +204,8 @@ export function ModalInputManual({
                     <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Biaya Admin (Opsional)</label>
                     <input
                       type="number"
-                      value={adminFee}
-                      onChange={(e) => setAdminFee(e.target.value)}
+                      value={("0")}
+                      onChange={(e) => console.log(e.target.value)}
                       className="w-full mt-1.5 px-4 py-3 rounded-xl bg-[#0B0E14] border border-gray-800 text-xs text-white focus:outline-none"
                       placeholder="0"
                     />
@@ -227,7 +216,7 @@ export function ModalInputManual({
               {(type === "income" || type === "expense") && (
                 <div className="space-y-2">
                   <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Pilih Kategori</label>
-                  <div className="grid grid-cols-5 gap-3 pt-1">
+                  <div className="grid grid-cols-4 gap-3 pt-1">
                     {CATEGORIES.map((cat) => (
                       <button
                         key={cat.name}
@@ -272,7 +261,7 @@ export function ModalInputManual({
 
             <button
               type="submit"
-              disabled={isSubmitting || (!amount && type !== "adjustment")}
+              disabled={isSubmitting || !amount}
               className="w-full py-4 rounded-2xl bg-[#6C5CE7] hover:bg-[#5A4AD1] disabled:bg-gray-800 text-sm font-bold text-white shadow-xl transition-all flex items-center justify-center gap-2 active:scale-95"
             >
               {isSubmitting ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <><Check className="w-4 h-4 stroke-[3]" /> Simpan Transaksi</>}
