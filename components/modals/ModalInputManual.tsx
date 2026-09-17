@@ -1,11 +1,7 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import { 
-  PlusCircle, X, Utensils, ShoppingBag, Car, DollarSign, 
-  TrendingUp, Zap, Play, Heart, Coffee, HelpCircle,
-  ArrowLeftRight, Scale, Calendar, Check, Wallet
-} from "lucide-react";
+import React, { useState } from "react";
+import { X, Utensils, ShoppingBag, Car, DollarSign, TrendingUp, Zap, Play, Heart, Coffee, HelpCircle } from "lucide-react";
 import { DompetItem } from "@/lib/types/database";
 import { useSupabaseData } from "@/hooks/useSupabaseData";
 
@@ -29,35 +25,15 @@ const CATEGORIES = [
   { name: "Lainnya", icon: HelpCircle, color: "#9CA3AF" },
 ];
 
-type TransType = "income" | "expense";
-
-export function ModalInputManual({
-  isOpen,
-  dompets,
-  onClose,
-  onSave,
-}: ModalInputManualProps) {
-  const { addTransaction, transferBetweenWallets, updateDompetBalance, refresh } = useSupabaseData();
-  const [type, setType] = useState<TransType>("expense");
+export function ModalInputManual({ isOpen, dompets, onClose, onSave }: ModalInputManualProps) {
+  const { addTransaction, refresh } = useSupabaseData();
+  const [type, setType] = useState<"income" | "expense">("expense");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState(CATEGORIES[0].name);
   const [walletId, setWalletId] = useState(dompets[0]?.id || "");
-  
-  
   const [note, setNote] = useState("");
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const activeWallet = useMemo(() => dompets.find(d => d.id === walletId) || dompets[0], [dompets, walletId]);
-
-  const displayAmount = useMemo(() => {
-    const num = Number(amount.replace(/\D/g, "")) || 0;
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      maximumFractionDigits: 0,
-    }).format(num);
-  }, [amount]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,22 +42,17 @@ export function ModalInputManual({
 
     setIsSubmitting(true);
     try {
-      if (type === "income" || type === "expense") {
-        await addTransaction({
-          wallet_id: walletId,
-          category,
-          note: note || category,
-          amount: numAmount,
-          type: type === "income" ? "pemasukan" : "pengeluaran",
-          date: new Date(date).toISOString(),
-        });
-      }  
-
+      await addTransaction({
+        wallet_id: walletId,
+        category,
+        note: note || category,
+        amount: numAmount,
+        type: type === "income" ? "pemasukan" : "pengeluaran",
+        date: new Date(date).toISOString(),
+      });
       await refresh();
       if (onSave) onSave({ type, amount: numAmount, category, dompetId: walletId, note, date });
-      
-      alert("Transaksi Berhasil Disimpan!");
-      handleClose();
+      onClose();
     } catch (err: any) {
       alert("Gagal: " + err.message);
     } finally {
@@ -89,177 +60,86 @@ export function ModalInputManual({
     }
   };
 
-  const handleClose = () => {
-    setAmount("");
-    setNote("");
-    
-    onClose();
-  };
-
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
       <div className="bg-[#131823] border border-gray-800/80 rounded-3xl w-full max-w-md p-5 sm:p-6 shadow-2xl h-auto max-h-[88vh] overflow-y-auto custom-scrollbar">
-        <div className="p-2 space-y-4"><div className="flex items-center justify-between mb-2"><h2 className="text-lg font-bold text-white">Catat Transaksi</h2><button onClick={onClose} className="p-1 text-gray-500 hover:text-white"><X className="w-5 h-5"/></button></div>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-[#6C5CE7]/10 flex items-center justify-center">
-                <PlusCircle className="w-4 h-4 text-[#6C5CE7]" />
-              </div>
-              <h2 className="text-sm font-bold text-white">Catat Transaksi</h2>
-            </div>
-            <button onClick={handleClose} className="p-1.5 rounded-full bg-gray-800/50 text-gray-400 hover:text-white transition-colors">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="text-lg font-bold text-white">Catat Transaksi</h2>
+          <button onClick={onClose} className="p-1 text-gray-400 hover:text-white transition-colors">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
 
-          <div className="flex p-0.5 bg-[#0B0E14] rounded-xl border border-gray-800 overflow-x-auto no-scrollbar">
-            {[
-              { id: "expense", label: "Keluar", icon: PlusCircle },
-              { id: "income", label: "Masuk", icon: PlusCircle },
-              { id: "transfer", label: "Transfer", icon: ArrowLeftRight },
-              { id: "adjustment", label: "Saldo", icon: Scale },
-            ].map((t) => (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-2 gap-2 bg-[#0B0E14] p-1 rounded-xl">
+            {(["expense", "income"] as const).map((t) => (
               <button
-                key={t.id}
+                key={t}
                 type="button"
-                onClick={() => setType(t.id as TransType)}
-                className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold transition-all whitespace-nowrap ${
-                  type === t.id ? "bg-[#6C5CE7] text-white shadow-lg shadow-[#6C5CE7]/20" : "text-gray-500 hover:text-gray-300"
-                }`}
+                onClick={() => setType(t)}
+                className={`py-2 text-xs font-bold rounded-lg transition-all ${type === t ? "bg-[#6C5CE7] text-white" : "text-gray-400 hover:text-white"}`}
               >
-                <t.icon className="w-3 h-3" />
-                {t.label}
+                {t === "income" ? "Pemasukan" : "Pengeluaran"}
               </button>
             ))}
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="text-center space-y-0.5 py-1">
-              <p className="text-[9px] font-bold text-gray-500 uppercase tracking-widest">Nominal</p>
-              <div className="flex items-baseline justify-center gap-1">
-                <span className="text-lg font-bold text-gray-400">Rp</span>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={amount}
-                  onChange={(e) => {
-                    const val = e.target.value.replace(/\D/g, "");
-                    setAmount(val ? Number(val).toLocaleString("id-ID") : "");
-                  }}
-                  placeholder="0"
-                  className="bg-transparent text-2xl font-extrabold text-white focus:outline-none w-full text-center placeholder-gray-800"
-                />
-              </div>
+          <input
+            type="text"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))}
+            placeholder="Rp 0"
+            className="w-full bg-[#0B0E14] border border-gray-800 rounded-2xl px-4 py-3 text-2xl font-bold text-white placeholder:text-gray-600 focus:outline-none focus:border-[#6C5CE7]"
+          />
+
+          <div className="space-y-2">
+            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Dompet</label>
+            <div className="grid grid-cols-2 gap-2">
+              {dompets.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => setWalletId(d.id)}
+                  className={`p-3 rounded-xl border text-left ${walletId === d.id ? "border-[#6C5CE7] bg-[#6C5CE7]/10" : "border-gray-800 bg-[#0B0E14]"}`}
+                >
+                  <p className="text-[10px] font-bold text-white truncate">{d.name}</p>
+                  <p className="text-[9px] text-gray-500 truncate">Rp {d.balance.toLocaleString("id-ID")}</p>
+                </button>
+              ))}
             </div>
+          </div>
 
-            <div className="space-y-4 max-h-[40vh] overflow-y-auto pr-1 no-scrollbar">
-              <div className="space-y-2">
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <Wallet className="w-3 h-3" /> {false ? "Dari Dompet" : "Gunakan Dompet"}
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  {dompets.map((d) => (
-                    <button
-                      key={d.id}
-                      type="button"
-                      onClick={() => setWalletId(d.id)}
-                      className={`p-3 rounded-2xl border text-left transition-all ${
-                        walletId === d.id
-                          ? "border-[#6C5CE7] bg-[#6C5CE7]/10 text-white"
-                          : "border-gray-800 bg-[#0B0E14] text-gray-400 hover:border-gray-700"
-                      }`}
-                    >
-                      <p className="text-[10px] font-bold text-white truncate">{d.name}</p>
-                      <p className="text-[9px] text-gray-500 mt-0.5">Rp {d.balance.toLocaleString('id-ID')}</p>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {false && (
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <ArrowLeftRight className="w-3 h-3" /> Ke Dompet Tujuan
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {dompets.filter(d => d.id !== walletId).map((d) => (
-                      <button
-                        key={d.id}
-                        type="button"
-                        onClick={() => setWalletId(d.id)}
-                        className={`p-3 rounded-2xl border text-left transition-all ${
-                          walletId === d.id
-                            ? "border-[#10B981] bg-[#10B981]/10 text-white"
-                            : "border-gray-800 bg-[#0B0E14] text-gray-400 hover:border-gray-700"
-                        }`}
-                      >
-                        <p className="text-[10px] font-bold text-white truncate">{d.name}</p>
-                        <p className="text-[9px] text-gray-500 mt-0.5">Rp {d.balance.toLocaleString("id-ID")}</p>
-                      </button>
-                    ))}
+          <div className="space-y-2">
+            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Kategori</label>
+            <div className="grid grid-cols-4 gap-2">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat.name}
+                  type="button"
+                  onClick={() => setCategory(cat.name)}
+                  className="flex flex-col items-center gap-1.5"
+                >
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center ${category === cat.name ? "ring-2 ring-white" : ""}`} style={{ backgroundColor: cat.color }}>
+                    <cat.icon className="w-5 h-5 text-white" />
                   </div>
-                  
-                </div>
-              )}
-
-              {(type === "income" || type === "expense") && (
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Pilih Kategori</label>
-                  <div className="grid grid-cols-4 gap-3 pt-1">
-                    {CATEGORIES.map((cat) => (
-                      <button
-                        key={cat.name}
-                        type="button"
-                        onClick={() => setCategory(cat.name)}
-                        className="flex flex-col items-center gap-1.5 transition-transform active:scale-90"
-                      >
-                        <div className="w-10 h-10 rounded-full flex items-center justify-center text-white" style={{ backgroundColor: cat.color }}>
-                          <cat.icon className="w-5 h-5" />
-                        </div>
-                        <span className="text-[9px] font-medium truncate w-full text-center text-gray-400">{cat.name}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <Calendar className="w-3 h-3" /> Tanggal
-                  </label>
-                  <input
-                    type="date"
-                    value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-[#0B0E14] border border-gray-800 text-xs text-white focus:outline-none"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Catatan</label>
-                  <input
-                    type="text"
-                    placeholder="..."
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-[#0B0E14] border border-gray-800 text-xs text-white focus:outline-none"
-                  />
-                </div>
-              </div>
+                  <span className="text-[9px] font-medium text-gray-400 truncate w-full text-center">{cat.name}</span>
+                </button>
+              ))}
             </div>
+          </div>
 
-            <button
-              type="submit"
-              disabled={isSubmitting || !amount}
-              className="w-full py-3 bg-[#6C5CE7] text-white font-semibold text-sm rounded-2xl"
-            >
-              {isSubmitting ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <><Check className="w-4 h-4 stroke-[3]" /> Simpan Transaksi</>}
-            </button>
-          </form>
-        </div>
+          <div className="grid grid-cols-2 gap-3">
+            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="bg-[#0B0E14] border border-gray-800 rounded-xl px-3 py-2 text-xs text-white" />
+            <input type="text" placeholder="Catatan..." value={note} onChange={(e) => setNote(e.target.value)} className="bg-[#0B0E14] border border-gray-800 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+
+          <button type="submit" disabled={isSubmitting || !amount} className="w-full py-3 bg-[#6C5CE7] hover:bg-[#5A4AD1] text-white font-semibold text-sm rounded-2xl transition-all mt-2">
+            {isSubmitting ? "Menyimpan..." : "Simpan Transaksi"}
+          </button>
+        </form>
       </div>
     </div>
   );
-}
+}
