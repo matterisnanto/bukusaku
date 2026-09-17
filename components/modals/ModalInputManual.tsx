@@ -108,7 +108,8 @@ export function ModalInputManual({
   };
 
   if (!isOpen) return null;
-    return (
+
+  return (
 
 
   return (
