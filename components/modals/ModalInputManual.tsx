@@ -200,7 +200,7 @@ export function ModalInputManual({
                         key={d.id}
                         type="button"
                         onClick={() => setTargetWalletId(d.id)}
-                        className={p-3 rounded-2xl border text-left transition-all \}
+                        className={p-3 rounded-2xl border text-left transition-all }
                       >
                         <p className="text-[10px] font-bold text-white truncate">{d.name}</p>
                         <p className="text-[9px] text-gray-500 mt-0.5">Rp {d.balance.toLocaleString("id-ID")}</p>
