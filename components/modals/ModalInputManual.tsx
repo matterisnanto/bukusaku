@@ -200,16 +200,7 @@ export function ModalInputManual({
                       </button>
                     ))}
                   </div>
-                  <div className="pt-2">
-                    <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Biaya Admin (Opsional)</label>
-                    <input
-                      type="number"
-                      value={("0")}
-                      onChange={(e) => console.log(e.target.value)}
-                      className="w-full mt-1.5 px-4 py-3 rounded-xl bg-[#0B0E14] border border-gray-800 text-xs text-white focus:outline-none"
-                      placeholder="0"
-                    />
-                  </div>
+                  
                 </div>
               )}
 
