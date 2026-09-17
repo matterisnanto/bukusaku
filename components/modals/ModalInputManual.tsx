@@ -99,9 +99,9 @@ export function ModalInputManual({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[150] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4">
-      <div className="w-full max-w-md bg-[#131823] border-t sm:border border-gray-800 rounded-t-[2.5rem] sm:rounded-[2rem] overflow-hidden">
-        <div className="p-5 space-y-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+      <div className="bg-[#131823] border border-gray-800/80 rounded-3xl w-full max-w-md p-5 sm:p-6 shadow-2xl h-auto max-h-[88vh] overflow-y-auto custom-scrollbar">
+        <div className="p-2 space-y-4"><div className="flex items-center justify-between mb-2"><h2 className="text-lg font-bold text-white">Catat Transaksi</h2><button onClick={onClose} className="p-1 text-gray-500 hover:text-white"><X className="w-5 h-5"/></button></div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-[#6C5CE7]/10 flex items-center justify-center">
@@ -262,7 +262,7 @@ export function ModalInputManual({
             <button
               type="submit"
               disabled={isSubmitting || !amount}
-              className="w-full py-4 rounded-2xl bg-[#6C5CE7] hover:bg-[#5A4AD1] disabled:bg-gray-800 text-sm font-bold text-white shadow-xl transition-all flex items-center justify-center gap-2 active:scale-95"
+              className="w-full py-3 bg-[#6C5CE7] text-white font-semibold text-sm rounded-2xl"
             >
               {isSubmitting ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <><Check className="w-4 h-4 stroke-[3]" /> Simpan Transaksi</>}
             </button>
