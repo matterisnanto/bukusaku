@@ -1,19 +1,19 @@
 "use client";
 
 import React from "react";
-import { ArrowLeftRight, FileText, Send, ScanLine } from "lucide-react";
+import { ArrowLeftRight, FileText, Send, ScanLine, Plus } from "lucide-react";
 
 import Link from "next/link";
 
 interface QuickActionsProps {
   onScanClick: () => void;
-  onExportPdfClick: () => void;
+  onManualClick: () => void;
   onTelegramClick: () => void;
 }
 
 export function QuickActions({
   onScanClick,
-  onExportPdfClick,
+  onManualClick,
   onTelegramClick,
 }: QuickActionsProps) {
   const actions = [
@@ -33,11 +33,11 @@ export function QuickActions({
       onClick: onScanClick,
     },
     {
-      id: "pdf",
-      label: "Cetak PDF",
-      icon: FileText,
-      color: "bg-amber-500/10 text-amber-500 border-amber-500/20",
-      onClick: onExportPdfClick,
+      id: "manual",
+      label: "Input Manual",
+      icon: Plus,
+      color: "bg-[#6C5CE7]/10 text-[#6C5CE7] border-[#6C5CE7]/20",
+      onClick: onManualClick,
     },
     {
       id: "telegram",

@@ -62,8 +62,8 @@ export default function Home() {
           <DompetSlider dompetList={dompets} onAddDompet={() => setIsTambahDompetOpen(true)} />
           <QuickActions
             onScanClick={() => setIsScanOpen(true)}
-            onExportPdfClick={() => setIsPenyesuaianOpen(true)}
-            onTelegramClick={() => setIsManualOpen(true)}
+            onManualClick={() => setIsManualOpen(true)}
+            onTelegramClick={() => alert("Fitur Telegram akan segera hadir!")}
           />
           <RecentTransactions
             transactions={transactions}
