@@ -196,7 +196,7 @@ export default function TransferPage() {
 
     setIsSubmitting(true);
     try {
-      await transferBetweenWallets(fromId, toId, numAmount, adminFee, note || undefined, selectedDate.toISOString());
+      await transferBetweenWallets(fromId, toId, numAmount, Number(adminFee), note || undefined, selectedDate.toISOString());
       alert("Transfer Berhasil!");
       router.refresh();
       router.push("/dompet");
