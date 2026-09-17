@@ -136,7 +136,9 @@ export function ModalInputManual({
                 key={t.id}
                 type="button"
                 onClick={() => setType(t.id as TransType)}
-                className={lex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-bold transition-all whitespace-nowrap }
+                                className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-bold transition-all whitespace-nowrap ${
+                  type === t.id ? "bg-[#6C5CE7] text-white shadow-lg shadow-[#6C5CE7]/20" : "text-gray-500 hover:text-gray-300"
+                }`}
               >
                 <t.icon className="w-3.5 h-3.5" />
                 {t.label}
