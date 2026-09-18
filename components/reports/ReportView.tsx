@@ -4,6 +4,7 @@ import React, { useState, useMemo } from "react";
 import { CashflowChart } from "./CashflowChart";
 import { FileDown, TrendingUp } from "lucide-react";
 import { DompetItem, TransactionItem } from "@/lib/types/database";
+import { getSummaryRange, inRange, ReportPeriod, txDate } from "@/lib/reportPeriod";
 
 interface ReportViewProps {
   transactions: TransactionItem[];
@@ -22,13 +23,20 @@ function getCatColor(name: string): string {
 }
 
 export function ReportView({ transactions, wallets }: ReportViewProps) {
-  const [period, setPeriod] = useState<"Harian" | "Mingguan" | "Bulanan">("Bulanan");
+  const [period, setPeriod] = useState<ReportPeriod>("Bulanan");
   const [selectedWalletId, setSelectedWalletId] = useState<string>("all");
 
-  const filteredData = useMemo(() => {
+  // Wallet-filtered data (all dates) — used for the chart buckets.
+  const walletData = useMemo(() => {
     if (selectedWalletId === "all") return transactions;
     return transactions.filter((tx) => tx.wallet_id === selectedWalletId);
   }, [transactions, selectedWalletId]);
+
+  // Wallet + period filtered data — drives summary, category breakdown, detail list.
+  const filteredData = useMemo(() => {
+    const { start, end } = getSummaryRange(period);
+    return walletData.filter((tx) => inRange(txDate(tx), start, end));
+  }, [walletData, period]);
 
   const totalMasuk = useMemo(
     () => filteredData.filter((t) => t.type === "income").reduce((a, c) => a + Number(c.amount), 0),
@@ -66,11 +74,18 @@ export function ReportView({ transactions, wallets }: ReportViewProps) {
   const groupedTx = useMemo(() => {
     const map = new Map<string, TransactionItem[]>();
     filteredData.forEach((tx) => {
-      const d = tx.date ? new Date(tx.date).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "Tanpa Tanggal";
-      if (!map.has(d)) map.set(d, []);
-      map.get(d)!.push(tx);
+      const d = txDate(tx);
+      const label = d.getTime() > 0
+        ? d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })
+        : "Tanpa Tanggal";
+      if (!map.has(label)) map.set(label, []);
+      map.get(label)!.push(tx);
     });
-    return Array.from(map.entries());
+    return Array.from(map.entries()).sort((a, b) => {
+      const da = a[1][0] ? txDate(a[1][0]).getTime() : 0;
+      const db = b[1][0] ? txDate(b[1][0]).getTime() : 0;
+      return db - da;
+    });
   }, [filteredData]);
 
   const fmt = (v: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(v);
@@ -107,11 +122,12 @@ export function ReportView({ transactions, wallets }: ReportViewProps) {
         </div>
         <div className="grid grid-cols-2 gap-2 pt-3 border-t border-gray-800 text-xs">
           <div><p className="text-[10px] text-gray-400">Total Pemasukan</p><p className="font-semibold text-[#10B981] mt-0.5">{fmt(totalMasuk)}</p></div>
+          <div><p className="text-[10px] text-gray-400">Total Pengeluaran</p><p className="font-semibold text-[#EF4444] mt-0.5">{fmt(totalKeluar)}</p></div>
         </div>
       </div>
 
       {/* Cashflow Chart */}
-      <CashflowChart data={filteredData} />
+      <CashflowChart data={walletData} period={period} />
 
       {/* Category Breakdown */}
       <div className="p-4 rounded-2xl bg-[#131823] border border-gray-800 space-y-3">

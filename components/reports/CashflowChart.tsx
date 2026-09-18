@@ -11,46 +11,15 @@ import {
   CartesianGrid,
 } from "recharts";
 import { TransactionItem } from "@/lib/types/database";
+import { aggregateChartData, ReportPeriod } from "@/lib/reportPeriod";
 
 interface CashflowChartProps {
   data?: TransactionItem[];
+  period?: ReportPeriod;
 }
 
-export function CashflowChart({ data = [] }: CashflowChartProps) {
-  const chartData = useMemo(() => {
-    if (!data.length) {
-      return [
-        { name: "Sen", income: 0, expense: 0 },
-        { name: "Sel", income: 0, expense: 0 },
-        { name: "Rab", income: 0, expense: 0 },
-        { name: "Kam", income: 0, expense: 0 },
-        { name: "Jum", income: 0, expense: 0 },
-        { name: "Sab", income: 0, expense: 0 },
-        { name: "Min", income: 0, expense: 0 },
-      ];
-    }
-
-    const map = new Map<string, { income: number; expense: number }>();
-    const sorted = [...data].sort(
-      (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
-    );
-
-    sorted.forEach((tx) => {
-      const d = new Date(tx.date);
-      const key = `${d.getDate()}/${d.getMonth() + 1}`;
-      if (!map.has(key)) map.set(key, { income: 0, expense: 0 });
-      const item = map.get(key)!;
-      const amt = Number(tx.amount) / 1000;
-      if (tx.type === "income") item.income += amt;
-      else if (tx.type === "expense") item.expense += amt;
-    });
-
-    return Array.from(map.entries()).map(([name, val]) => ({
-      name,
-      income: Math.round(isNaN(val.income) ? 0 : val.income),
-      expense: Math.round(isNaN(val.expense) ? 0 : val.expense),
-    }));
-  }, [data]);
+export function CashflowChart({ data = [], period = "Bulanan" }: CashflowChartProps) {
+  const chartData = useMemo(() => aggregateChartData(data, period), [data, period]);
 
   return (
     <div className="w-full h-56 bg-[#131823] p-4 rounded-2xl border border-gray-800">
