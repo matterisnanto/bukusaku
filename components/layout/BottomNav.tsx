@@ -20,7 +20,7 @@ export function BottomNav({ activeTab, setActiveTab }: BottomNavProps) {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 flex justify-center bg-[#0B0E14]/90 backdrop-blur-md border-t border-gray-800">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 flex justify-center bg-white/90 dark:bg-[#131823]/90 backdrop-blur-md border-t border-slate-200 dark:border-gray-800">
       <div className="w-full max-w-md flex items-center justify-around px-2 py-2 relative">
         {navItems.map((item) => {
           const Icon = item.icon;

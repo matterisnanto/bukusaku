@@ -50,7 +50,7 @@ export function QuickActions({
 
   return (
     <div className="space-y-2">
-      <h3 className="text-xs font-semibold text-gray-300">Aksi Cepat</h3>
+      <h3 className="text-xs font-semibold text-slate-600 dark:text-gray-300">Aksi Cepat</h3>
       <div className="grid grid-cols-4 gap-2.5">
         {actions.map((act) => {
           const Icon = act.icon;
@@ -61,7 +61,7 @@ export function QuickActions({
               >
                 <Icon className="w-5 h-5" />
               </div>
-              <span className="text-[11px] font-medium text-gray-300 truncate w-full text-center">
+              <span className="text-[11px] font-medium text-slate-600 dark:text-gray-300 truncate w-full text-center">
                 {act.label}
               </span>
             </>
@@ -72,7 +72,7 @@ export function QuickActions({
               <Link
                 key={act.id}
                 href={act.href}
-                className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#131823] border border-gray-800/80 hover:border-gray-700 transition-all group focus:outline-none"
+                className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-white dark:bg-[#131823] border border-slate-200/80 dark:border-gray-800/80 hover:border-slate-300 dark:hover:border-gray-700 shadow-sm dark:shadow-none transition-all group focus:outline-none"
               >
                 {btnContent}
               </Link>
@@ -83,7 +83,7 @@ export function QuickActions({
             <button
               key={act.id}
               onClick={act.onClick}
-              className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#131823] border border-gray-800/80 hover:border-gray-700 transition-all group focus:outline-none"
+              className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-white dark:bg-[#131823] border border-slate-200/80 dark:border-gray-800/80 hover:border-slate-300 dark:hover:border-gray-700 shadow-sm dark:shadow-none transition-all group focus:outline-none"
             >
               {btnContent}
             </button>

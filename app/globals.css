@@ -1,13 +1,16 @@
 @import "tailwindcss";
 
+/* Tailwind v4: varian `dark:` mengikuti strategi class (next-themes attribute="class"). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #0B0E14;
   --foreground: #FFFFFF;
 }
 
 html.light {
-  --background: #EEF1F6;
-  --foreground: #111827;
+  --background: #F1F5F9;
+  --foreground: #0F172A;
   color-scheme: light;
 }
 
@@ -28,17 +31,32 @@ body {
  * jadi tema terang diterapkan lewat override selektor atribut class —
  * tanpa mengubah markup komponen.
  * ────────────────────────────────────────────────────────────── */
-html.light [class*="bg-[#0B0E14]"] { background-color: #F8FAFC !important; }
-html.light [class*="bg-[#131823]"] { background-color: #FFFFFF !important; }
+html.light [class*="bg-[#0B0E14]"] { background-color: #F1F5F9 !important; }
+html.light [class*="bg-[#131823]"] {
+  background-color: #FFFFFF !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* Kartu bergradasi (mis. HeaderSaldo) */
+html.light [class*="from-[#131823]"] { --tw-gradient-from: #FFFFFF !important; }
+html.light [class*="to-[#1B2232]"] { --tw-gradient-to: #F1F5F9 !important; }
+
 html.light [class*="border-gray-800"] { border-color: #E2E8F0 !important; }
 html.light [class*="border-gray-900"] { border-color: #E2E8F0 !important; }
+html.light [class*="border-gray-700"] { border-color: #CBD5E1 !important; }
 html.light [class*="border-[#1F2937]"] { border-color: #E2E8F0 !important; }
-html.light [class*="text-white"] { color: #0B0E14 !important; }
+html.light [class*="text-white"] { color: #0F172A !important; }
+html.light [class*="text-gray-100"] { color: #334155 !important; }
+html.light [class*="text-gray-200"] { color: #334155 !important; }
 html.light [class*="text-gray-300"] { color: #334155 !important; }
 html.light [class*="text-gray-400"] { color: #64748B !important; }
 html.light [class*="text-gray-500"] { color: #64748B !important; }
 html.light [class*="text-gray-600"] { color: #94A3B8 !important; }
-html.light [class*="bg-gray-800"] { background-color: #E2E8F0 !important; }
+html.light [class*="placeholder-gray-"]::placeholder { color: #94A3B8 !important; }
+html.light [class*="bg-gray-800"]:not([class*="hover:bg-gray-800"]) { background-color: #E2E8F0 !important; }
+html.light [class*="bg-gray-900"]:not([class*="hover:bg-gray-900"]) { background-color: #E2E8F0 !important; }
+html.light [class*="hover:bg-gray-800"]:hover { background-color: #E2E8F0 !important; }
+html.light [class*="hover:bg-white/5"]:hover { background-color: rgba(15, 23, 42, 0.04) !important; }
 
 /* Teks di atas tombol beraksen tetap putih */
 html.light [class*="bg-[#6C5CE7]"][class*="text-white"],
@@ -47,3 +65,71 @@ html.light [class*="bg-[#10B981]"][class*="text-white"] {
   color: #FFFFFF !important;
 }
 
+/* Bayangan: lebih lembut di tema terang (kartu & modal tidak "menjorok"). */
+html.light [class*="shadow-2xl"]:not([class*="shadow-[#"]) {
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+}
+html.light [class*="shadow-xl"]:not([class*="shadow-[#"]) {
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07) !important;
+}
+html.light [class*="shadow-lg"]:not([class*="shadow-[#"]) {
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+}
+html.light [class*="shadow-md"]:not([class*="shadow-[#"]) {
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05) !important;
+}
+
+/* Overlay transparan (bg-white/5, bg-black/xx) */
+html.light [class*="bg-white/5"]:not([class*="hover:bg-white/5"]) { background-color: rgba(15, 23, 42, 0.03) !important; }
+html.light [class*="bg-white/10"]:not([class*="hover:bg-white/10"]) { background-color: rgba(15, 23, 42, 0.06) !important; }
+html.light [class*="border-white/"] { border-color: rgba(15, 23, 42, 0.08) !important; }
+
+/* Divider */
+html.light [class*="divide-gray-800"] > * + * { border-color: #E2E8F0 !important; }
+html.light [class*="divide-gray-700"] > * + * { border-color: #CBD5E1 !important; }
+
+/* Disabled state tetap kontras */
+html.light [class*="disabled:bg-gray-800"]:disabled { background-color: #E2E8F0 !important; }
+html.light [class*="disabled:text-gray-500"]:disabled { color: #94A3B8 !important; }
+
+/* Input/native control di tema terang */
+html.light input,
+html.light textarea,
+html.light select { color: #0F172A; }
+html.light input[type="number"] { color: #0F172A; }
+
+/* Scrollbar gelap → terang */
+html.light ::-webkit-scrollbar-track { background: #F1F5F9; }
+html.light ::-webkit-scrollbar-thumb { background: #CBD5E1; }
+
+/* ─────────────────────────────────────────────────────────────
+ * Chart (Recharts) — warna dikirim sebagai atribut SVG/inline style,
+ * jadi tidak terjangkau selektor class biasa. Override via class
+ * internal Recharts agar tema terang tetap kontras.
+ * ────────────────────────────────────────────────────────────── */
+html.light .recharts-cartesian-grid line { stroke: #E2E8F0 !important; }
+html.light .recharts-cartesian-axis-line,
+html.light .recharts-cartesian-axis-tick-line { stroke: #E2E8F0 !important; }
+html.light .recharts-cartesian-axis-tick-value { fill: #64748B !important; }
+html.light .recharts-default-tooltip {
+  background-color: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+  color: #0F172A !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+}
+html.light .recharts-default-tooltip .recharts-tooltip-label { color: #0F172A !important; }
+html.light .recharts-default-tooltip .recharts-tooltip-item { color: #334155 !important; }
+html.light .recharts-tooltip-cursor { stroke: #CBD5E1 !important; }
+
+/* Overlay backdrop: sedikit lebih lembut di tema terang */
+html.light [class*="bg-black/"] { background-color: rgba(15, 23, 42, 0.45) !important; }
+
+/* Garis pemisah kartu (h-px bg-gray-800) */
+html.light [class*="bg-gray-800"][class*="h-px"],
+html.light [class*="bg-gray-700"][class*="h-px"] { background-color: #E2E8F0 !important; }
+
+/* Ring/glow aksen tetap terlihat (bukan abu) */
+html.light [class*="ring-[#6C5CE7]"] { --tw-ring-color: rgba(108, 92, 231, 0.25) !important; }
+
+/* Teks putih di atas kartu bergradasi tetap gelap di light mode */
+html.light [class*="bg-gradient"] [class*="text-white"] { color: #0F172A !important; }

@@ -59,7 +59,7 @@ export default function Home() {
   };
 
   return (
-    <div className="w-full min-h-screen max-w-md mx-auto bg-[#0B0E14] text-white flex flex-col relative px-4 pt-4 pb-28">
+    <div className="w-full min-h-screen max-w-md mx-auto bg-slate-100 dark:bg-[#0B0E14] text-slate-900 dark:text-white flex flex-col relative px-4 pt-4 pb-28">
       {activeTab === "beranda" && (
         <div className="flex-1 space-y-6">
           <HeaderSaldo totalSaldo={totalSaldo} pemasukan={totalPemasukan} pengeluaran={totalPengeluaran} userName={userName} />

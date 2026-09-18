@@ -60,10 +60,10 @@ export function RecentTransactions({
     <div className="space-y-2.5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <h3 className="text-xs font-semibold text-gray-300">Transaksi Terbaru</h3>
+          <h3 className="text-xs font-semibold text-slate-600 dark:text-gray-300">Transaksi Terbaru</h3>
           <button
             onClick={() => setHideRecent(!hideRecent)}
-            className="text-gray-400 hover:text-white transition-colors"
+            className="text-slate-500 dark:text-gray-400 hover:text-slate-900 dark:hover:text-white transition-colors"
             aria-label="Toggle Nominal Transaksi Terbaru"
           >
             {hideRecent ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -87,8 +87,8 @@ export function RecentTransactions({
       </div>
 
       {transactions.length === 0 ? (
-        <div className="p-5 rounded-xl bg-[#131823] border border-gray-800/80 text-center">
-          <p className="text-xs text-gray-400">Belum ada transaksi.</p>
+        <div className="p-5 rounded-xl bg-white dark:bg-[#131823] border border-slate-200/80 dark:border-gray-800/80 text-center">
+          <p className="text-xs text-slate-500 dark:text-gray-400">Belum ada transaksi.</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -101,17 +101,17 @@ export function RecentTransactions({
               <div
                 key={tx.id}
                 onClick={() => onTransactionClick?.(tx)}
-                className="flex items-center justify-between p-3 rounded-xl bg-[#131823] border border-gray-800/80 hover:border-gray-700 cursor-pointer hover:bg-[#131823]/80 active:scale-[0.99] transition-all"
+                className="flex items-center justify-between p-3 rounded-xl bg-white dark:bg-[#131823] border border-slate-200/80 dark:border-gray-800/80 hover:border-slate-300 dark:hover:border-gray-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-[#131823]/80 shadow-sm dark:shadow-none active:scale-[0.99] transition-all"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-gray-800/80 flex items-center justify-center text-gray-300">
+                  <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-gray-800/80 flex items-center justify-center text-slate-500 dark:text-gray-300">
                     <Icon className="w-4 h-4" />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-white leading-tight">
+                    <p className="text-xs font-semibold text-slate-900 dark:text-white leading-tight">
                       {tx.note || tx.category}
                     </p>
-                    <p className="text-[10px] text-gray-400 mt-0.5">
+                    <p className="text-[10px] text-slate-500 dark:text-gray-400 mt-0.5">
                       {tx.dompetName} • {tx.date}
                     </p>
                   </div>
@@ -126,7 +126,7 @@ export function RecentTransactions({
                       ? "••••••••"
                       : `${isIncome ? "+" : "-"}${formatCurrency(tx.amount)}`}
                   </p>
-                  <p className="text-[10px] text-gray-400 capitalize">{tx.category}</p>
+                  <p className="text-[10px] text-slate-500 dark:text-gray-400 capitalize">{tx.category}</p>
                 </div>
               </div>
             );

@@ -46,10 +46,10 @@ export function DompetSlider({ dompetList, onAddDompet }: DompetSliderProps) {
     <div className="space-y-2.5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <h3 className="text-xs font-semibold text-gray-300">Dompet Saya</h3>
+          <h3 className="text-xs font-semibold text-slate-600 dark:text-gray-300">Dompet Saya</h3>
           <button
             onClick={() => setHideDompet(!hideDompet)}
-            className="text-gray-400 hover:text-white transition-colors"
+            className="text-slate-500 dark:text-gray-400 hover:text-slate-900 dark:hover:text-white transition-colors"
             aria-label="Toggle Saldo Dompet"
           >
             {hideDompet ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -70,16 +70,16 @@ export function DompetSlider({ dompetList, onAddDompet }: DompetSliderProps) {
             <Link
               key={item.id}
               href={`/dompet/${item.id}`}
-              className="min-w-[140px] p-3.5 rounded-xl bg-[#131823] border border-gray-800/80 shrink-0 flex flex-col justify-between space-y-3 hover:border-gray-700 transition-colors"
+              className="min-w-[140px] p-3.5 rounded-xl bg-white dark:bg-[#131823] border border-slate-200/80 dark:border-gray-800/80 shrink-0 flex flex-col justify-between space-y-3 hover:border-slate-300 dark:hover:border-gray-700 shadow-sm dark:shadow-none transition-colors"
               style={{ borderLeftColor: item.color, borderLeftWidth: "4px" }}
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-gray-200 truncate">{item.name}</span>
-                <Icon className="w-4 h-4 text-gray-400" />
+                <span className="text-xs font-semibold text-slate-700 dark:text-gray-200 truncate">{item.name}</span>
+                <Icon className="w-4 h-4 text-slate-400 dark:text-gray-400" />
               </div>
               <div>
-                <p className="text-[10px] text-gray-400 font-medium">Saldo</p>
-                <p className="text-xs font-bold text-white mt-0.5">
+                <p className="text-[10px] text-slate-500 dark:text-gray-400 font-medium">Saldo</p>
+                <p className="text-xs font-bold text-slate-900 dark:text-white mt-0.5">
                   {hideDompet ? "••••••••" : formatCurrency(item.balance)}
                 </p>
               </div>
