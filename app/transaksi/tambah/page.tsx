@@ -67,7 +67,14 @@ function formatShortDate(d: Date): string {
   return d.getDate() + " " + monthNames[d.getMonth()] + " " + d.getFullYear();
 }
 
-function DatePickerModal({ date, onPick, onClose }: { date: string; onPick: (d: string) => void; onClose: () => void }) {
+/* Simpan tanggal sebagai ISO `YYYY-MM-DD` agar konsisten & mudah diurutkan. */
+function toIsoDate(d: Date): string {
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+function DatePickerModal({ date, onPick, onClose }: { date: string; onPick: (d: Date) => void; onClose: () => void }) {
   const init = parseDateStr(date);
   const [vm, setVm] = useState(init.getMonth());
   const [vy, setVy] = useState(init.getFullYear());
@@ -93,7 +100,7 @@ function DatePickerModal({ date, onPick, onClose }: { date: string; onPick: (d: 
             <button key={i} onClick={() => setSel(d)} className={`py-1.5 rounded-lg ${sel === d ? "bg-[#6C5CE7] text-white" : "hover:bg-gray-800"}`}>{d}</button>
           ) : <div key={i} />)}
         </div>
-        <button onClick={() => { onPick(formatDateFull(new Date(vy, vm, sel))); onClose(); }} className="w-full py-3 bg-[#6C5CE7] rounded-xl text-xs font-bold text-white">Pilih Tanggal</button>
+        <button onClick={() => { onPick(new Date(vy, vm, sel)); onClose(); }} className="w-full py-3 bg-[#6C5CE7] rounded-xl text-xs font-bold text-white">Pilih Tanggal</button>
       </div>
     </div>
   );
@@ -189,6 +196,12 @@ export default function TambahTransaksiPage() {
     if (parsed.amount > 0) setAmount(String(parsed.amount));
     if (parsed.type === "income" || parsed.type === "expense") setType(parsed.type);
     if (parsed.note) setNote(parsed.note);
+  };
+
+  // Tanggal pilihan: label tampilan + nilai ISO yang benar-benar disimpan
+  const handlePickDate = (d: Date) => {
+    setDate(formatDateFull(d));
+    setRawDate(toIsoDate(d));
   };
 
   return (
@@ -292,7 +305,7 @@ export default function TambahTransaksiPage() {
         </div>
       </form>
 
-      {showDatePicker && <DatePickerModal date={date} onPick={setDate} onClose={() => setShowDatePicker(false)} />}
+      {showDatePicker && <DatePickerModal date={date} onPick={handlePickDate} onClose={() => setShowDatePicker(false)} />}
       {showAllCategories && <AllCategoriesSheet categories={allCategories.filter(c => c.type === type)} active={category} onSelect={setCategory} onClose={() => setShowAllCategories(false)} />}
       {showNewCategory && <NewCategoryModal type={type} onSave={(cat) => { setAllCategories((p) => [...p, cat]); setCategory(cat.id); }} onClose={() => setShowNewCategory(false)} />}
     </div>

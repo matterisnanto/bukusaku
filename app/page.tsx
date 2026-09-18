@@ -45,6 +45,7 @@ export default function Home() {
         note: tx.note,
         amount: tx.amount,
         type: tx.type === "income" ? "pemasukan" : "pengeluaran",
+        date: new Date().toISOString(),
       });
     } catch { /* silent */ }
   };
@@ -117,6 +118,7 @@ export default function Home() {
             note: tx.note || tx.category,
             amount: tx.amount,
             type: tx.type === "income" ? "pemasukan" : "pengeluaran",
+            date: tx.date || new Date().toISOString(),
           });
           setIsManualOpen(false);
         }}

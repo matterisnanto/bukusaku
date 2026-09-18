@@ -61,11 +61,14 @@ function timeValue(v?: string): number {
   return isNaN(t) ? 0 : t;
 }
 
-/** Newest first: `date` desc, tie-break `created_at` desc (waktu input terakhir). */
+/* Sort key: waktu input riil (`created_at`), fallback tanggal transaksi (`date`). */
+function newestSortKey(tx: TransactionItem): number {
+  return timeValue(tx.created_at) || timeValue(tx.raw_date);
+}
+
+/** Newest first: timestamp terbesar (`created_at` || `date`) di paling atas. */
 function compareNewestFirst(a: TransactionItem, b: TransactionItem): number {
-  const dateDiff = timeValue(b.raw_date) - timeValue(a.raw_date);
-  if (dateDiff !== 0) return dateDiff;
-  return timeValue(b.created_at) - timeValue(a.created_at);
+  return newestSortKey(b) - newestSortKey(a);
 }
 
 function extractErrorMessage(err: unknown): string {

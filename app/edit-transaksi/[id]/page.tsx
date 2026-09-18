@@ -68,7 +68,14 @@ function formatShortDate(d: Date): string {
   return d.getDate() + " " + monthNames[d.getMonth()] + " " + d.getFullYear();
 }
 
-function DatePickerModal({ date, onPick, onClose }: { date: string; onPick: (d: string) => void; onClose: () => void }) {
+/* Simpan tanggal sebagai ISO `YYYY-MM-DD` agar konsisten & mudah diurutkan. */
+function toIsoDate(d: Date): string {
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+function DatePickerModal({ date, onPick, onClose }: { date: string; onPick: (d: Date) => void; onClose: () => void }) {
   const init = parseDateStr(date);
   const [vm, setVm] = useState(init.getMonth());
   const [vy, setVy] = useState(init.getFullYear());
@@ -94,7 +101,7 @@ function DatePickerModal({ date, onPick, onClose }: { date: string; onPick: (d: 
             <button key={i} onClick={() => setSel(d)} className={`py-1.5 rounded-lg ${sel === d ? "bg-[#6C5CE7] text-white" : "hover:bg-gray-800"}`}>{d}</button>
           ) : <div key={i} />)}
         </div>
-        <button onClick={() => { onPick(formatDateFull(new Date(vy, vm, sel))); onClose(); }} className="w-full py-3 bg-[#6C5CE7] rounded-xl text-xs font-bold text-white">Pilih Tanggal</button>
+        <button onClick={() => { onPick(new Date(vy, vm, sel)); onClose(); }} className="w-full py-3 bg-[#6C5CE7] rounded-xl text-xs font-bold text-white">Pilih Tanggal</button>
       </div>
     </div>
   );
@@ -236,6 +243,12 @@ export default function EditTransaksiPage() {
     if (parsed.note) setNote(parsed.note);
   };
 
+  // Tanggal pilihan: label tampilan + nilai ISO yang benar-benar disimpan
+  const handlePickDate = (d: Date) => {
+    setDate(formatDateFull(d));
+    setRawDate(toIsoDate(d));
+  };
+
   return (
     <div className="w-full min-h-screen max-w-md mx-auto bg-[#0B0E14] text-white flex flex-col relative px-4 pt-4 pb-28">
       <div className="sticky top-0 z-10 bg-[#0B0E14] flex items-center justify-between py-3 mb-4 border-b border-gray-800">
@@ -338,7 +351,7 @@ export default function EditTransaksiPage() {
         </div>
       </form>
 
-      {showDatePicker && <DatePickerModal date={date} onPick={setDate} onClose={() => setShowDatePicker(false)} />}
+      {showDatePicker && <DatePickerModal date={date} onPick={handlePickDate} onClose={() => setShowDatePicker(false)} />}
       {showAllCategories && <AllCategoriesSheet categories={allCategories.filter(c => c.type === type)} active={category} onSelect={setCategory} onClose={() => setShowAllCategories(false)} />}
       {showNewCategory && <NewCategoryModal type={type} onSave={(cat) => { setAllCategories((p) => [...p, cat]); setCategory(cat.id); }} onClose={() => setShowNewCategory(false)} />}
       {showDeleteConfirm && <DeleteConfirmModal onConfirm={handleDelete} onCancel={() => setShowDeleteConfirm(false)} />}
