@@ -98,13 +98,9 @@ export function ModalInputManual({ isOpen, dompets, onClose }: any) {
             </div>
           </div>
           <div className="space-y-1.5">
-            <label className="text-[10px] font-bold text-gray-400 tracking-wide uppercase">Pilih Dompet</label>
-            <div className="grid grid-cols-2 gap-2">
-              {dompets?.map((d: any) => (
-          <div className="space-y-1.5">
             <label className="text-[10px] font-bold text-gray-400 tracking-wide uppercase">Tanggal Transaksi</label>
             <button type="button" onClick={() => setShowDatePicker(true)} className="w-full flex items-center justify-between p-3 rounded-xl bg-[#131823] border border-gray-800 text-xs font-semibold text-white hover:border-gray-600 transition-all">
-              <span className="flex items-center gap-2"><Calendar className="w-4 h-4 text-[#6C5CE7]" /> {formatDateFull(date)}</span>
+              <span className="flex items-center gap-2"><Calendar className="w-4 h-4 text-[#6C5CE7]" /> {formatDateFull(new Date(date))}</span>
               <span className="text-[10px] text-gray-400 bg-gray-800 px-2 py-1 rounded-lg">Ubah</span>
             </button>
           </div>
