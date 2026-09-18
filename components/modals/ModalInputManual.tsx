@@ -25,10 +25,13 @@ function formatDateFull(d: Date): string {
   return days[d.getDay()] + ", " + d.getDate() + " " + monthNames[d.getMonth()] + " " + d.getFullYear();
 }
 
-function DatePickerModal({ date, onPick, onClose }: { date: Date; onPick: (d: Date) => void; onClose: () => void }) {
-  const [vm, setVm] = useState(date.getMonth());
-  const [vy, setVy] = useState(date.getFullYear());
-  const [sel, setSel] = useState(date.getDate());
+function DatePickerModal({ date, onPick, onClose }: { date: Date | string; onPick: (d: Date) => void; onClose: () => void }) {
+  const validDate = typeof date === 'string' ? new Date(date) : (date || new Date());
+  const safeDate = isNaN(validDate.getTime()) ? new Date() : validDate;
+
+  const [vm, setVm] = useState(safeDate.getMonth());
+  const [vy, setVy] = useState(safeDate.getFullYear());
+  const [sel, setSel] = useState(safeDate.getDate());
   const daysInMonth = new Date(vy, vm + 1, 0).getDate();
   const firstDow = new Date(vy, vm, 1).getDay();
   const cells: (number | null)[] = [];
