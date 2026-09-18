@@ -255,12 +255,12 @@ export function parseVoiceCommand(text: string): ParsedVoiceCommand {
   const transcript = text.trim();
   const amount = parseAmount(transcript);
   const type = detectVoiceType(transcript);
-  const cleaned = extractNote(transcript);
 
   return {
     type,
     amount,
-    note: cleaned.length > 0 ? cleaned : transcript,
+    // Sesuai spesifikasi: seluruh teks ucapan disimpan sebagai catatan transaksi
+    note: transcript,
     transcript,
   };
 }
@@ -363,10 +363,21 @@ export function useVoiceInput(options: UseVoiceInputOptions = {}): UseVoiceInput
     setIsListening(false);
   }, []);
 
-  const start = useCallback(() => {
+  const start = useCallback(async () => {
     const Ctor = getRecognitionCtor();
     if (!Ctor) {
       setError(UNSUPPORTED_MESSAGE);
+      return;
+    }
+
+    // Minta izin mikrofon secara eksplisit sebelum mulai mengenali suara
+    try {
+      if (typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((track) => track.stop());
+      }
+    } catch {
+      setError("Izin akses mikrofon ditolak/diblokir oleh browser.");
       return;
     }
 

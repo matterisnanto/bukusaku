@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { Mic, CheckCircle2, Sparkles } from "lucide-react";
 import { parseVoiceText, ParsedTransaction } from "@/lib/aiParser";
+import { useVoiceInput, type ParsedVoiceCommand } from "@/hooks/useVoiceInput";
 import { ModalShell } from "./ModalShell";
 
 interface ModalVoiceInputProps {
@@ -12,29 +13,31 @@ interface ModalVoiceInputProps {
 }
 
 export function ModalVoiceInput({ isOpen, onClose, onSaveTransaction }: ModalVoiceInputProps) {
-  const [isListening, setIsListening] = useState(false);
-  const [transcript, setTranscript] = useState("");
   const [parsedResult, setParsedResult] = useState<ParsedTransaction | null>(null);
 
-  const handleToggleRecord = () => {
-    if (isListening) {
-      setIsListening(false);
-      return;
-    }
+  const handleResult = useCallback((parsed: ParsedVoiceCommand) => {
+    // Kategori dideteksi dari kata kunci (makanan, transportasi, dll.)
+    const { category } = parseVoiceText(parsed.transcript);
+    setParsedResult({
+      type: parsed.type === "income" ? "income" : "expense",
+      amount: parsed.amount,
+      category,
+      note: parsed.note,
+    });
+  }, []);
 
-    setIsListening(true);
-    setTimeout(() => {
-      const sample = "Jual nasi bungkus 15 ribu pakai kas tunai";
-      setTranscript(sample);
-      setParsedResult(parseVoiceText(sample));
-      setIsListening(false);
-    }, 1500);
+  const { isSupported, isListening, transcript, error, toggle, clearError } =
+    useVoiceInput({ onResult: handleResult });
+
+  const handleToggleRecord = () => {
+    clearError();
+    setParsedResult(null);
+    void toggle();
   };
 
   const handleSave = () => {
     if (parsedResult) {
       onSaveTransaction(parsedResult);
-      setTranscript("");
       setParsedResult(null);
       onClose();
     }
@@ -64,10 +67,29 @@ export function ModalVoiceInput({ isOpen, onClose, onSaveTransaction }: ModalVoi
           </p>
         </div>
 
-        {!transcript && (
+        {transcript && (
+          <div className="p-3 rounded-xl bg-[#0B0E14] border border-gray-800 text-[11px] space-y-1">
+            <p className="font-semibold text-gray-400">Terdengar:</p>
+            <p className="text-gray-200 italic">&quot;{transcript}&quot;</p>
+          </div>
+        )}
+
+        {!transcript && !error && (
           <div className="p-3 rounded-xl bg-[#0B0E14] border border-gray-800 text-[11px] text-gray-400 space-y-1">
             <p className="font-semibold text-gray-300">Contoh ucapan:</p>
             <p className="italic">&quot;Jual nasi bungkus 15 ribu pakai kas tunai&quot;</p>
+          </div>
+        )}
+
+        {!isSupported && !error && (
+          <div className="p-3 rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/40 text-[11px] text-[#EF4444] text-center">
+            Browser Anda belum mendukung pengenalan suara. Gunakan Google Chrome atau Microsoft Edge.
+          </div>
+        )}
+
+        {error && (
+          <div className="p-3 rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/40 text-[11px] text-[#EF4444] text-center">
+            {error}
           </div>
         )}
 
