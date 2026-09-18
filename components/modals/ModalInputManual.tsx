@@ -41,13 +41,6 @@ function DatePickerModal({ date, onPick, onClose }: { date: Date; onPick: (d: Da
         <div className="flex items-center justify-between">
           <button type="button" onClick={() => { if (vm === 0) { setVm(11); setVy(vy - 1); } else setVm(vm - 1); }} className="p-1.5 rounded-xl bg-[#0B0E14] border border-gray-800 text-gray-400 hover:text-white"><ChevronLeft className="w-4 h-4" /></button>
           <span className="text-xs font-bold text-white">{monthNames[vm]} {vy}</span>
-        <div className="flex items-center justify-between pb-2 border-b border-gray-800">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-white">Catat Transaksi Baru</h2>
-          <button type="button" onClick={onClose} className="p-1.5 rounded-xl bg-[#0B0E14] border border-gray-800 text-gray-400 hover:text-white hover:border-gray-600 transition-all">
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
           <button type="button" onClick={() => { if (vm === 11) { setVm(0); setVy(vy + 1); } else setVm(vm + 1); }} className="p-1.5 rounded-xl bg-[#0B0E14] border border-gray-800 text-gray-400 hover:text-white"><ChevronRight className="w-4 h-4" /></button>
         </div>
         <div className="grid grid-cols-7 gap-1 text-center">
@@ -116,13 +109,15 @@ export function ModalInputManual({ isOpen, dompets, onClose }: any) {
             </button>
           </div>
 
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-bold text-gray-400 tracking-wide uppercase">Pilih Dompet</label>
+            <div className="grid grid-cols-2 gap-2">
+              {dompets?.map((d: any) => (
                 <button key={d.id} type="button" onClick={() => setWalletId(d.id)} className={"relative p-3 rounded-xl border text-left transition-all " + (walletId === d.id ? "bg-[#131823] border-[#6C5CE7] text-white shadow-sm shadow-[#6C5CE7]/10" : "bg-[#131823] border-gray-800 text-gray-400 hover:text-gray-200")}>
                   <p className="text-[10px] font-bold truncate">{d.name}</p>
                   <p className="text-[9px] opacity-60">Rp {d.balance.toLocaleString("id-ID")}</p>
                   {walletId === d.id && <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-[#6C5CE7] flex items-center justify-center"><Check className="w-2.5 h-2.5 text-white" /></div>}
                 </button>
-      {showDatePicker && <DatePickerModal date={date} onPick={setDate} onClose={() => setShowDatePicker(false)} />}
-
               ))}
             </div>
           </div>
@@ -148,6 +143,8 @@ export function ModalInputManual({ isOpen, dompets, onClose }: any) {
           <button type="submit" disabled={loading} className="w-full py-3 rounded-xl bg-[#6C5CE7] hover:bg-[#5A4AD1] text-xs font-bold text-white transition-colors flex items-center justify-center gap-1.5 shadow-lg shadow-[#6C5CE7]/20">{loading ? "Menyimpan..." : "Simpan Transaksi"}</button>
         </form>
       </div>
+
+      {showDatePicker && <DatePickerModal date={date} onPick={setDate} onClose={() => setShowDatePicker(false)} />}
     </ModalShell>
   );
 }
