@@ -37,7 +37,7 @@ export function QuickActions({
       label: "Input Manual",
       icon: Plus,
       color: "bg-[#6C5CE7]/10 text-[#6C5CE7] border-[#6C5CE7]/20",
-      onClick: onManualClick,
+      href: "/transaksi/tambah",
     },
     {
       id: "telegram",
