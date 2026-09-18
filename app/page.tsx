@@ -76,7 +76,7 @@ export default function Home() {
         </div>
       )}
       {activeTab === "laporan" && <ReportView transactions={transactions} wallets={dompets} />}
-      {activeTab === "analisis" && <AnalysisView />}
+      {activeTab === "analisis" && <AnalysisView transactions={transactions} />}
       {activeTab === "realita" && <RealityCheckView />}
 
 
