@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -34,11 +34,13 @@ import {
 import { ModalPenyesuaianSaldo } from "@/components/modals/ModalPenyesuaianSaldo";
 import { useSupabaseData } from "@/hooks/useSupabaseData";
 import { useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
 
 export default function PengaturanPage() {
   const router = useRouter();
   const { user, userName, dompets, editProfile, signOut } = useSupabaseData();
-  const [theme, setTheme] = useState("Sistem");
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
   const [currency, setCurrency] = useState("Rp");
   const [autoImport, setAutoImport] = useState(false);
   const [notifReply, setNotifReply] = useState(true);
@@ -48,6 +50,11 @@ export default function PengaturanPage() {
   const [showEditName, setShowEditName] = useState(false);
   const [editName, setEditName] = useState("");
   const [savingName, setSavingName] = useState(false);
+
+  // Hindari hydration mismatch: tema hanya diketahui setelah mount
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const SettingSection = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <div className="space-y-3 pt-2">
@@ -205,20 +212,28 @@ export default function PengaturanPage() {
                 <p className="text-[11px] font-bold text-gray-400 uppercase">Tema</p>
               </div>
               <div className="grid grid-cols-3 gap-2 bg-[#0B0E14] p-1 rounded-xl border border-gray-800">
-                {["Sistem", "Terang", "Gelap"].map((t) => (
-                  <button
-                    key={t}
-                    onClick={() => setTheme(t)}
-                    className={`py-2 text-[11px] font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                      theme === t ? "bg-[#6C5CE7] text-white" : "text-gray-500 hover:text-gray-300"
-                    }`}
-                  >
-                    {t === "Sistem" && <Laptop className="w-3 h-3" />}
-                    {t === "Terang" && <Sun className="w-3 h-3" />}
-                    {t === "Gelap" && <Moon className="w-3 h-3" />}
-                    {t}
-                  </button>
-                ))}
+                {([
+                  { label: "Sistem", value: "system", Icon: Laptop },
+                  { label: "Terang", value: "light", Icon: Sun },
+                  { label: "Gelap", value: "dark", Icon: Moon },
+                ] as const).map(({ label, value, Icon }) => {
+                  const active = mounted && theme === value;
+                  return (
+                    <button
+                      key={value}
+                      onClick={() => setTheme(value)}
+                      aria-pressed={active}
+                      className={`py-2 text-[11px] font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 border ${
+                        active
+                          ? "bg-[#6C5CE7] text-white border-[#6C5CE7]"
+                          : "text-gray-500 hover:text-gray-300 border-transparent"
+                      }`}
+                    >
+                      <Icon className="w-3 h-3" />
+                      {label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
