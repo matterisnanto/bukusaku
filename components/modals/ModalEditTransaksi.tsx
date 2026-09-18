@@ -318,7 +318,7 @@ function ModalEditForm({ transaction, dompets, onClose, onSave, onDelete }: Omit
                   </button>
                 ))}
                 <button type="button" onClick={() => setShowAllCategories(true)} className="flex items-center justify-center gap-1 p-3 rounded-xl border border-dashed border-gray-700 text-[11px] font-semibold text-gray-400 hover:text-gray-200 hover:border-gray-600 transition-all">
-                  <MoreHorizontal className="w-4 h-4" /> Lainnya
+                  <MoreHorizontal className="w-4 h-4 mb-10" /> Lainnya
                 </button>
                 <button type="button" onClick={() => setShowNewCategory(true)} className="flex items-center justify-center gap-1 p-3 rounded-xl border border-dashed border-gray-700 text-[11px] font-semibold text-gray-400 hover:text-gray-200 hover:border-gray-600 transition-all">
                   <Plus className="w-3.5 h-3.5" /> Tambah

@@ -15,6 +15,8 @@ import {
   Wallet,
 } from "lucide-react";
 import { useSupabaseData } from "@/hooks/useSupabaseData";
+import { VoiceInputButton } from "@/components/ui/VoiceInputButton";
+import type { ParsedVoiceCommand } from "@/hooks/useVoiceInput";
 
 interface CustomCategory {
   id: string;
@@ -227,6 +229,13 @@ export default function EditTransaksiPage() {
     }
   };
 
+  // Apply parsed voice command to form state
+  const handleVoiceResult = (parsed: ParsedVoiceCommand) => {
+    if (parsed.amount > 0) setAmount(String(parsed.amount));
+    if (parsed.type === "income" || parsed.type === "expense") setType(parsed.type);
+    if (parsed.note) setNote(parsed.note);
+  };
+
   return (
     <div className="w-full min-h-screen max-w-md mx-auto bg-[#0B0E14] text-white flex flex-col relative px-4 pt-4 pb-28">
       <div className="sticky top-0 z-10 bg-[#0B0E14] flex items-center justify-between py-3 mb-4 border-b border-gray-800">
@@ -252,7 +261,10 @@ export default function EditTransaksiPage() {
         </button>
 
         <div className="p-4 rounded-2xl bg-[#131823] border border-[#1F2937]">
-          <label className="text-[10px] font-bold text-gray-400 uppercase">Nominal</label>
+          <div className="flex items-center justify-between gap-2">
+            <label className="text-[10px] font-bold text-gray-400 uppercase">Nominal</label>
+            <VoiceInputButton onResult={handleVoiceResult} />
+          </div>
           <div className="mt-2 flex items-center gap-2">
             <span className="text-xl font-bold text-gray-500">Rp</span>
             <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="bg-transparent text-2xl font-bold w-full focus:outline-none" />

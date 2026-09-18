@@ -132,7 +132,7 @@ export function ModalInputManual({ isOpen, dompets, onClose }: any) {
                 </button>
               ))}
               <button type="button" className="flex items-center justify-center gap-1 p-3 rounded-xl border border-dashed border-gray-700 text-[11px] font-semibold text-gray-400 hover:text-gray-200 hover:border-gray-600 transition-all">
-                <MoreHorizontal className="w-4 h-4" />
+                <MoreHorizontal className="w-4 h-4 mb-10" />
               </button>
             </div>
           </div>

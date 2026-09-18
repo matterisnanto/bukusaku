@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { DompetItem } from "@/lib/types/database";
 import { useSupabaseData } from "@/hooks/useSupabaseData";
+import { VoiceInputButton } from "@/components/ui/VoiceInputButton";
+import type { ParsedVoiceCommand } from "@/hooks/useVoiceInput";
 
 // Date Picker Modal Component
 function DatePickerModal({
@@ -207,6 +209,12 @@ export default function TransferPage() {
     }
   };
 
+  // Apply parsed voice command to form state
+  const handleVoiceResult = (parsed: ParsedVoiceCommand) => {
+    if (parsed.amount > 0) setAmount(String(parsed.amount));
+    if (parsed.note) setNote(parsed.note);
+  };
+
   return (
     <div className="w-full min-h-screen max-w-md mx-auto bg-[#0B0E14] text-white flex flex-col relative px-4 pt-4 pb-28">
       {/* Header Top Bar */}
@@ -245,9 +253,12 @@ export default function TransferPage() {
 
         {/* Nominal Section */}
         <div className="space-y-2">
-          <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-            NOMINAL TRANSAKSI
-          </label>
+          <div className="flex items-center justify-between gap-2">
+            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+              NOMINAL TRANSAKSI
+            </label>
+            <VoiceInputButton onResult={handleVoiceResult} />
+          </div>
           <div className="p-4 rounded-2xl bg-[#131823] border border-[#1F2937] focus-within:border-[#6C5CE7] transition-colors">
             <p className="text-2xl font-bold text-[#EF4444] tracking-tight">{displayAmount}</p>
             <div className="mt-3 flex items-center gap-2 pt-2 border-t border-gray-800/60">
