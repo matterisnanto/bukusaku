@@ -119,8 +119,8 @@ function NewCategoryModal({ type, onSave, onClose }: { type: string; onSave: (ca
 }
 function AllCategoriesSheet({ categories, active, onSelect, onClose }: { categories: CustomCategory[]; active: string; onSelect: (id: string) => void; onClose: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-sm p-4">
-      <div className="w-full max-w-sm bg-[#131823] border border-gray-800 rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm" onClick={onClose}>
+      <div className="w-full max-w-sm bg-[#131823] border border-gray-800 rounded-3xl p-5 space-y-4 max-h-[85vh] overflow-y-auto shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex justify-between items-center"><h3 className="text-sm font-bold">Pilih Kategori</h3><button onClick={onClose}><X className="w-4 h-4" /></button></div>
         <div className="grid grid-cols-2 gap-2">{categories.map(c => (
           <button key={c.id} onClick={() => { onSelect(c.id); onClose(); }} className={`flex items-center gap-2 p-3 rounded-xl border ${active === c.id ? "border-[#6C5CE7]" : "border-gray-800"}`}>

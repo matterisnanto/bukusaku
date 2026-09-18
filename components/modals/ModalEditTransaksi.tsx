@@ -118,8 +118,8 @@ function AllCategoriesSheet({ categories, active, onSelect, onClose }: { categor
   const expense = categories.filter((c) => c.type === "expense");
   const income = categories.filter((c) => c.type === "income");
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60" onClick={onClose}>
-      <div className="w-full max-w-sm rounded-t-3xl bg-[#131823] border-t border-gray-800 max-h-[70vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={onClose}>
+      <div className="w-full max-w-sm rounded-3xl bg-[#131823] border border-gray-800 max-h-[85vh] flex flex-col shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex justify-center pt-3 pb-1"><div className="w-10 h-1 rounded-full bg-gray-600" /></div>
         <h3 className="text-sm font-bold text-white px-4 pb-3">Semua Kategori</h3>
         <div className="overflow-y-auto px-4 pb-6 space-y-4">
