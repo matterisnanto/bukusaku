@@ -32,6 +32,9 @@ export default function Home() {
 
   const totalSaldo = dompets.reduce((acc, curr) => acc + curr.balance, 0);
 
+  // Beranda: hanya tampilkan 5 transaksi terbaru (hasil sudah urut newest-first)
+  const recentTransactions = transactions.slice(0, 5);
+
   const handleVoiceSave = async (tx: ParsedTransaction) => {
     try {
       const walletId = dompets[0]?.id;
@@ -66,7 +69,7 @@ export default function Home() {
             onTelegramClick={() => alert("Fitur Telegram akan segera hadir!")}
           />
           <RecentTransactions
-            transactions={transactions}
+            transactions={recentTransactions}
             onTransactionClick={(tx) => router.push(`/edit-transaksi/${tx.id}`)}
           />
         </div>

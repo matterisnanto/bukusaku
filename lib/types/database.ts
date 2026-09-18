@@ -60,6 +60,7 @@ export interface TransactionItem {
   wallet_id?: string;
   target_wallet_id?: string | null;
   raw_date?: string;
+  created_at?: string;
 }
 
 export function mapDbWalletToApp(w: DbWallet): DompetItem {
@@ -97,6 +98,7 @@ export function mapDbTransactionToApp(tx: DbTransaction): TransactionItem {
     wallet_id: tx.wallet_id,
     target_wallet_id: tx.target_wallet_id,
     raw_date: tx.date,
+    created_at: tx.created_at,
   };
 }
 

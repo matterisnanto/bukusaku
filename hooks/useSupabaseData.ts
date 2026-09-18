@@ -54,6 +54,20 @@ function fmtDate(dateStr: string): string {
   return d.getDate() + " " + mo2[d.getMonth()] + ", " + d.getHours().toString().padStart(2,"0") + ":" + d.getMinutes().toString().padStart(2,"0");
 }
 
+/* Timestamp helper: invalid/empty → 0 so sorting stays stable. */
+function timeValue(v?: string): number {
+  if (!v) return 0;
+  const t = new Date(v).getTime();
+  return isNaN(t) ? 0 : t;
+}
+
+/** Newest first: `date` desc, tie-break `created_at` desc (waktu input terakhir). */
+function compareNewestFirst(a: TransactionItem, b: TransactionItem): number {
+  const dateDiff = timeValue(b.raw_date) - timeValue(a.raw_date);
+  if (dateDiff !== 0) return dateDiff;
+  return timeValue(b.created_at) - timeValue(a.created_at);
+}
+
 function extractErrorMessage(err: unknown): string {
   if (err === null || err === undefined) return "Gagal memuat data dari database";
   if (typeof err === "string") return err;
@@ -119,6 +133,7 @@ export function useSupabaseData(): UseSupabaseDataReturn {
         .select("*")
         .eq("user_id", cu.id)
         .order("date", { ascending: false })
+        .order("created_at", { ascending: false })
         .limit(100);
 
       if (txsError) {
@@ -126,29 +141,32 @@ export function useSupabaseData(): UseSupabaseDataReturn {
       }
 
       const txRows = txsData || [];
-      setTransactions(
-        txRows.map((tx: Record<string, unknown>) => {
-          const walletId = (tx.wallet_id as string) || "";
-          const wName = walletNameMap.get(walletId) || "Dompet";
-          let type: "income" | "expense" | "transfer" = "expense";
-          if (tx.type === "pemasukan") type = "income";
-          else if (tx.type === "transfer") type = "transfer";
+      const mappedTxs = txRows.map((tx: Record<string, unknown>) => {
+        const walletId = (tx.wallet_id as string) || "";
+        const wName = walletNameMap.get(walletId) || "Dompet";
+        let type: "income" | "expense" | "transfer" = "expense";
+        if (tx.type === "pemasukan") type = "income";
+        else if (tx.type === "transfer") type = "transfer";
 
-          return {
-            id: (tx.id as string) || "",
-            category: (tx.category as string) || "Lain-lain",
-            note: (tx.note as string) || (tx.category as string) || "Tanpa catatan",
-            dompetName: wName,
-            amount: Number(tx.amount) || 0,
-            adminFee: Number(tx.admin_fee) || 0,
-            type,
-            date: fmtDate((tx.date as string) || new Date().toISOString()),
-            wallet_id: walletId,
-            target_wallet_id: (tx.target_wallet_id as string) || null,
-            raw_date: (tx.date as string) || new Date().toISOString(),
-          };
-        })
-      );
+        return {
+          id: (tx.id as string) || "",
+          category: (tx.category as string) || "Lain-lain",
+          note: (tx.note as string) || (tx.category as string) || "Tanpa catatan",
+          dompetName: wName,
+          amount: Number(tx.amount) || 0,
+          adminFee: Number(tx.admin_fee) || 0,
+          type,
+          date: fmtDate((tx.date as string) || new Date().toISOString()),
+          wallet_id: walletId,
+          target_wallet_id: (tx.target_wallet_id as string) || null,
+          raw_date: (tx.date as string) || new Date().toISOString(),
+          created_at: (tx.created_at as string) || "",
+        };
+      });
+
+      // Newest first: tanggal transaksi terbaru, tie-break waktu input terakhir
+      mappedTxs.sort(compareNewestFirst);
+      setTransactions(mappedTxs);
 
       const now = new Date();
       const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
