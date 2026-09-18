@@ -59,7 +59,7 @@ export default function PengaturanPage() {
   const SettingSection = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <div className="space-y-3 pt-2">
       <h3 className="text-[10px] font-bold text-gray-500 uppercase tracking-wider px-1">{title}</h3>
-      <div className="bg-[#131823] border border-gray-800 rounded-2xl overflow-hidden">
+      <div className="dark:bg-[#131823] bg-white dark:border-gray-800 border-slate-200 rounded-2xl overflow-hidden">
         {children}
       </div>
     </div>
@@ -75,9 +75,9 @@ export default function PengaturanPage() {
     danger
   }: any) => {
     const content = (
-      <div className={`flex items-center justify-between p-4 active:bg-gray-800/50 transition-colors ${danger ? "text-red-500" : ""}`}>
+      <div className={`flex items-center justify-between p-4 dark:active:bg-gray-800/50 active:bg-slate-200 transition-colors ${danger ? "text-red-500" : ""}`}>
         <div className="flex items-center gap-3">
-          <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${danger ? "bg-red-500/10" : "bg-gray-800/50"}`}>
+          <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${danger ? "bg-red-500/10" : "dark:bg-gray-800/50 bg-slate-100"}`}>
             <Icon className={`w-4.5 h-4.5 ${danger ? "text-red-500" : "text-gray-400"}`} />
           </div>
           <div>
@@ -99,17 +99,17 @@ export default function PengaturanPage() {
     <button
       onClick={(e) => { e.preventDefault(); onToggle(); }}
       disabled={disabled}
-      className={`w-9 h-5 rounded-full relative transition-colors ${active ? "bg-[#6C5CE7]" : "bg-gray-700"} ${disabled ? "opacity-30" : ""}`}
+      className={`w-9 h-5 rounded-full relative transition-colors ${active ? "bg-[#6C5CE7]" : "dark:bg-gray-700 bg-gray-300"} ${disabled ? "opacity-30" : ""}`}
     >
       <div className={`w-3.5 h-3.5 rounded-full bg-white absolute top-0.75 transition-all ${active ? "left-4.5" : "left-1"}`} />
     </button>
   );
 
   return (
-    <div className="flex-1 min-h-screen text-white pb-32">
-      <div className="sticky top-0 z-40 px-4 py-4 bg-[#0B0E14]/95 backdrop-blur-md border-b border-gray-800">
+    <div className="flex-1 min-h-screen dark:text-white text-slate-900 pb-32">
+      <div className="sticky top-0 z-40 px-4 py-4 dark:bg-[#0B0E14]/95 bg-white/95 backdrop-blur-md border-b dark:border-gray-800 border-slate-200">
         <div className="flex items-center gap-3">
-          <Link href="/" className="p-2 rounded-xl bg-[#131823] border border-gray-800">
+          <Link href="/" className="p-2 rounded-xl dark:bg-[#131823] bg-white dark:border-gray-800 border-slate-200">
             <ArrowLeft className="w-4 h-4 text-gray-300" />
           </Link>
           <h1 className="text-base font-bold">Pengaturan</h1>
@@ -138,15 +138,15 @@ export default function PengaturanPage() {
             subtitle={user?.email || "Belum masuk"} 
             rightElement={<span className="text-[9px] text-[#10B981] bg-[#10B981]/10 px-2 py-0.5 rounded-full">{user ? "Aktif" : "Nonaktif"}</span>}
           />
-          <div className="h-px bg-gray-800 mx-4" />
+          <div className="h-px dark:bg-gray-800 bg-slate-200 mx-4" />
           <SettingItem icon={RefreshCw} title="Sinkronisasi Manual" subtitle="Paksa simpan data ke awan sekarang" onClick={() => window.location.reload()} />
-          <div className="h-px bg-gray-800 mx-4" />
+          <div className="h-px dark:bg-gray-800 bg-slate-200 mx-4" />
           <SettingItem icon={LogOut} title="Keluar / Sign Out" subtitle="Hapus sesi login dari HP ini" onClick={async () => { await signOut(); router.push("/login"); }} />
-          <div className="h-px bg-gray-800 mx-4" />
+          <div className="h-px dark:bg-gray-800 bg-slate-200 mx-4" />
           <SettingItem icon={User} title="Nama Profil" subtitle={userName} rightElement={<Pencil className="w-3 h-3 text-gray-400" />} onClick={() => { setEditName(user?.user_metadata?.full_name || ""); setShowEditName(true); }} />
-          <div className="h-px bg-gray-800 mx-4" />
+          <div className="h-px dark:bg-gray-800 bg-slate-200 mx-4" />
           <SettingItem icon={Zap} title="Tipe Akun" rightElement={<div className="flex items-center gap-2 text-[#6C5CE7] text-xs">Pribadi</div>} />
-          <div className="h-px bg-gray-800 mx-4" />
+          <div className="h-px dark:bg-gray-800 bg-slate-200 mx-4" />
           {/* <SettingItem 
             icon={Star} 
             title="Hapus Iklan & Fitur Pro" 
@@ -158,11 +158,11 @@ export default function PengaturanPage() {
         {/* Seksi PENGELOLAAN KEUANGAN */}
         <SettingSection title="Pengelolaan Keuangan">
           <SettingItem icon={Grid} title="Kelola Kategori" subtitle="Atur ikon dan nama kategori" href="#" />
-          <div className="h-px bg-gray-800 mx-4" />
+          <div className="h-px dark:bg-gray-800 bg-slate-200 mx-4" />
           <SettingItem icon={Wallet} title="Kelola Dompet" subtitle="Tambah atau edit dompet/rekening" href="/dompet" />
-          <div className="h-px bg-gray-800 mx-4" />
+          <div className="h-px dark:bg-gray-800 bg-slate-200 mx-4" />
           <SettingItem icon={Target} title="Target Tabungan" subtitle="Atur impian dan target dana" href="#" />
-          <div className="h-px bg-gray-800 mx-4" />
+          <div className="h-px dark:bg-gray-800 bg-slate-200 mx-4" />
           <SettingItem 
             icon={Scale} 
             title="Sesuaikan Saldo" 
@@ -194,7 +194,7 @@ export default function PengaturanPage() {
               </div>
             )}
           </div> */}
-          <div className="h-px bg-gray-800 mx-4" />
+          <div className="h-px dark:bg-gray-800 bg-slate-200 mx-4" />
           <SettingItem 
             icon={Bot} 
             title="Hubungkan Bot Telegram" 
@@ -211,7 +211,7 @@ export default function PengaturanPage() {
                 <Moon className="w-3.5 h-3.5 text-gray-400" />
                 <p className="text-[11px] font-bold text-gray-400 uppercase">Tema</p>
               </div>
-              <div className="grid grid-cols-3 gap-2 bg-[#0B0E14] p-1 rounded-xl border border-gray-800">
+              <div className="grid grid-cols-3 gap-2 dark:bg-[#0B0E14] bg-slate-100 p-1 rounded-xl dark:border-gray-800 border-slate-200 border">
                 {([
                   { label: "Sistem", value: "system", Icon: Laptop },
                   { label: "Terang", value: "light", Icon: Sun },
@@ -242,7 +242,7 @@ export default function PengaturanPage() {
                 <Banknote className="w-3.5 h-3.5 text-gray-400" />
                 <p className="text-[11px] font-bold text-gray-400 uppercase">Mata Uang Utama</p>
               </div>
-              <div className="grid grid-cols-3 gap-2 bg-[#0B0E14] p-1 rounded-xl border border-gray-800">
+              <div className="grid grid-cols-3 gap-2 dark:bg-[#0B0E14] bg-slate-100 p-1 rounded-xl dark:border-gray-800 border-slate-200 border">
                 {["Rp", "$", "RM"].map((c) => (
                   <button
                     key={c}
@@ -274,7 +274,7 @@ export default function PengaturanPage() {
               </div>
             </div> */}
           </div>
-          <div className="h-px bg-gray-800 mx-4" />
+          <div className="h-px dark:bg-gray-800 bg-slate-200 mx-4" />
           {/* <SettingItem icon={ExternalLink} title="Pasang Widget ke Homescreen" rightElement={<ChevronRight className="w-4 h-4 text-gray-600" />} /> */}
         </SettingSection>
 
@@ -285,7 +285,7 @@ export default function PengaturanPage() {
             title="Buat PIN Keamanan" 
             rightElement={<span className="text-[10px] font-bold text-gray-500">Belum diatur <ChevronRight className="w-3 h-3 inline ml-1" /></span>}
           />
-          <div className="h-px bg-gray-800 mx-4" />
+          <div className="h-px dark:bg-gray-800 bg-slate-200 mx-4" />
           {/* <div className="p-4 flex items-center justify-between">
             <div className="flex gap-3">
               <div className="w-9 h-9 rounded-xl bg-gray-800/50 flex items-center justify-center">
@@ -298,9 +298,9 @@ export default function PengaturanPage() {
             </div>
             <Toggle active={biometric} onToggle={() => {}} disabled />
           </div> */}
-          <div className="h-px bg-gray-800 mx-4" />
+          <div className="h-px dark:bg-gray-800 bg-slate-200 mx-4" />
           <SettingItem icon={Shield} title="Kebijakan Privasi" />
-          <div className="h-px bg-gray-800 mx-4" />
+          <div className="h-px dark:bg-gray-800 bg-slate-200 mx-4" />
           <SettingItem icon={HelpCircle} title="Bantuan & Lapor Kendala" />
         </SettingSection>
 
@@ -316,12 +316,12 @@ export default function PengaturanPage() {
 
         {/* Banners */}
         <div className="space-y-3 pt-4">
-          <button className="w-full p-4 rounded-2xl bg-gradient-to-br from-[#131823] to-[#0B0E14] border border-gray-800 text-left flex items-center justify-between group">
+          <button className="w-full p-4 rounded-2xl dark:bg-gradient-to-br dark:from-[#131823] dark:to-[#0B0E14] bg-gradient-to-br from-white to-slate-100 dark:border-gray-800 border-slate-200 border text-left flex items-center justify-between group">
             <div>
-              <p className="text-xs font-bold text-white">Butuh Bantuan atau Lapor Kendala?</p>
+              <p className="text-xs font-bold dark:text-white text-slate-900">Butuh Bantuan atau Lapor Kendala?</p>
               <p className="text-[10px] text-gray-400 mt-1">Kami siap membantu lewat WhatsApp / Telegram</p>
             </div>
-            <ChevronRight className="w-4 h-4 text-gray-600 group-hover:text-white transition-colors" />
+            <ChevronRight className="w-4 h-4 dark:text-gray-600 text-slate-400 dark:group-hover:text-white group-hover:text-slate-900 transition-colors" />
           </button>
           
           
@@ -336,16 +336,16 @@ export default function PengaturanPage() {
       {/* Reset Modal */}
       {showResetModal && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4" onClick={() => setShowResetModal(false)}>
-          <div className="w-full max-w-xs rounded-2xl bg-[#131823] border border-gray-800 p-6 space-y-4 text-center shadow-2xl" onClick={e => e.stopPropagation()}>
+          <div className="w-full max-w-xs rounded-2xl dark:bg-[#131823] bg-white dark:border-gray-800 border-slate-200 p-6 space-y-4 text-center shadow-2xl" onClick={e => e.stopPropagation()}>
             <div className="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center mx-auto">
               <AlertTriangle className="w-6 h-6 text-red-500" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-sm font-bold text-white">Reset Seluruh Data?</h3>
+              <h3 className="text-sm font-bold dark:text-white text-slate-900">Reset Seluruh Data?</h3>
               <p className="text-[11px] text-gray-400 leading-relaxed">Yakin ingin menghapus seluruh data transaksi secara permanen? Tindakan ini tidak bisa dibatalkan.</p>
             </div>
             <div className="grid grid-cols-2 gap-3 pt-2">
-              <button onClick={() => setShowResetModal(false)} className="py-2.5 rounded-xl bg-gray-800 text-[11px] font-bold text-gray-300">
+              <button onClick={() => setShowResetModal(false)} className="py-2.5 rounded-xl dark:bg-gray-800 bg-slate-200 text-[11px] font-bold dark:text-gray-300 text-slate-700">
                 Batal
               </button>
               <button
@@ -376,17 +376,17 @@ export default function PengaturanPage() {
 {/* Edit Name Modal */}
       {showEditName && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4" onClick={() => setShowEditName(false)}>
-          <div className="w-full max-w-xs rounded-2xl bg-[#131823] border border-gray-800 p-6 space-y-4 shadow-2xl" onClick={e => e.stopPropagation()}>
-            <h3 className="text-sm font-bold text-white text-center">Ubah Nama Profil</h3>
+          <div className="w-full max-w-xs rounded-2xl dark:bg-[#131823] bg-white dark:border-gray-800 border-slate-200 p-6 space-y-4 shadow-2xl" onClick={e => e.stopPropagation()}>
+            <h3 className="text-sm font-bold dark:text-white text-slate-900 text-center">Ubah Nama Profil</h3>
             <input
               type="text"
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
-              className="w-full p-3 rounded-xl bg-[#0B0E14] border border-gray-800 text-xs text-white focus:outline-none focus:border-[#6C5CE7]"
+              className="w-full p-3 rounded-xl dark:bg-[#0B0E14] bg-slate-100 dark:border-gray-800 border-slate-200 text-xs dark:text-white text-slate-900 focus:outline-none focus:border-[#6C5CE7]"
               placeholder="Masukkan nama baru..."
             />
             <div className="grid grid-cols-2 gap-3 pt-1">
-              <button onClick={() => setShowEditName(false)} className="py-2.5 rounded-xl bg-gray-800 text-[11px] font-bold text-gray-300">Batal</button>
+              <button onClick={() => setShowEditName(false)} className="py-2.5 rounded-xl dark:bg-gray-800 bg-slate-200 text-[11px] font-bold dark:text-gray-300 text-slate-700">Batal</button>
               <button
                 onClick={async () => {
                   if (!editName.trim()) return;
