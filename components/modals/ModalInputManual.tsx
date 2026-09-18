@@ -144,7 +144,7 @@ export function ModalInputManual({ isOpen, dompets, onClose }: any) {
         </form>
       </div>
 
-      {showDatePicker && <DatePickerModal date={date} onPick={setDate} onClose={() => setShowDatePicker(false)} />}
+      {showDatePicker && <DatePickerModal date={date} onPick={(d: Date) => setDate(formatDateFull(d))} onClose={() => setShowDatePicker(false)} />}
     </ModalShell>
   );
 }
