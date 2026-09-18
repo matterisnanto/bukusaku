@@ -167,7 +167,7 @@ export default function DetailDompetPage() {
 
       {/* Modals */}
       <ModalPenyesuaianSaldo isOpen={isPenyesuaianOpen} dompets={dompets} onClose={() => setIsPenyesuaianOpen(false)} onSave={handlePenyesuaian} />
-      <ModalInputManual isOpen={isManualOpen} dompets={dompets} onClose={() => setIsManualOpen(false)} onSave={async (tx) => {
+      <ModalInputManual isOpen={isManualOpen} dompets={dompets} onClose={() => setIsManualOpen(false)} onSave={async (tx: any) => {
         await addTransaction({ wallet_id: id as string, category: tx.category, note: tx.note, amount: tx.amount, type: tx.type === "income" ? "pemasukan" : "pengeluaran" });
         setIsManualOpen(false);
       }} />

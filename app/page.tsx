@@ -107,7 +107,7 @@ export default function Home() {
         isOpen={isManualOpen}
         dompets={dompets}
         onClose={() => setIsManualOpen(false)}
-        onSave={async (tx) => {
+        onSave={async (tx: any) => {
           await addTransaction({
             wallet_id: tx.dompetId,
             category: tx.category,

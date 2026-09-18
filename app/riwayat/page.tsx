@@ -106,7 +106,7 @@ function RiwayatContent() {
         isOpen={isModalOpen}
         dompets={dompets}
         onClose={() => setIsModalOpen(false)}
-        onSave={async (data) => {
+        onSave={async (data: any) => {
           const walletId = data.dompetId || dompets[0]?.id;
           if (!walletId) return;
           await addTransaction({
