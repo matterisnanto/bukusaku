@@ -2,7 +2,7 @@
 CREATE TABLE IF NOT EXISTS savings_goals (
   id          uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id     uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  name        text NOT NULL,
+  title       text NOT NULL,
   target_amount numeric NOT NULL DEFAULT 0,
   current_amount numeric NOT NULL DEFAULT 0,
   target_date date,

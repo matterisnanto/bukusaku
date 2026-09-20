@@ -106,7 +106,7 @@ export function mapDbTransactionToApp(tx: DbTransaction): TransactionItem {
 export interface DbSavingsGoal {
   id: string;
   user_id: string;
-  name: string;
+  title: string;
   target_amount: number;
   current_amount: number;
   target_date: string | null;
@@ -129,7 +129,7 @@ export interface SavingsGoal {
 export function mapDbSavingsGoalToApp(g: DbSavingsGoal): SavingsGoal {
   return {
     id: g.id,
-    name: g.name,
+    name: g.title,
     targetAmount: Number(g.target_amount),
     currentAmount: Number(g.current_amount),
     targetDate: g.target_date,

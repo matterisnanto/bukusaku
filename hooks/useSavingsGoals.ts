@@ -38,7 +38,7 @@ export function useSavingsGoals(): UseSavingsGoalsReturn {
       if (dbErr) throw dbErr;
       setGoals((data || []).map((g: DbSavingsGoal) => ({
         id: g.id,
-        name: g.name,
+        name: g.title,
         targetAmount: Number(g.target_amount),
         currentAmount: Number(g.current_amount),
         targetDate: g.target_date,
@@ -63,7 +63,7 @@ export function useSavingsGoals(): UseSavingsGoalsReturn {
 
     const { error } = await supabase.from("savings_goals").insert({
       user_id: cu.id,
-      name: g.name,
+      title: g.name,
       target_amount: g.targetAmount,
       current_amount: g.currentAmount || 0,
       target_date: g.targetDate || null,
@@ -76,7 +76,7 @@ export function useSavingsGoals(): UseSavingsGoalsReturn {
 
   const updateGoal = useCallback(async (id: string, data: { name?: string; targetAmount?: number; currentAmount?: number; targetDate?: string; icon?: string; color?: string }) => {
     const updates: Record<string, unknown> = {};
-    if (data.name !== undefined) updates.name = data.name;
+    if (data.name !== undefined) updates.title = data.name;
     if (data.targetAmount !== undefined) updates.target_amount = data.targetAmount;
     if (data.currentAmount !== undefined) updates.current_amount = data.currentAmount;
     if (data.targetDate !== undefined) updates.target_date = data.targetDate;
@@ -94,7 +94,7 @@ export function useSavingsGoals(): UseSavingsGoalsReturn {
     // Fetch fresh goal to avoid stale closure
     const { data: goalRow, error: goalFetchErr } = await supabase
       .from("savings_goals")
-      .select("current_amount, name")
+      .select("current_amount, title")
       .eq("id", id)
       .single();
     if (goalFetchErr || !goalRow) throw new Error("Target tidak ditemukan");
@@ -130,7 +130,7 @@ export function useSavingsGoals(): UseSavingsGoalsReturn {
       type: "pengeluaran",
       amount,
       category: "Tabungan",
-      note: `Setor ke target: ${goalRow.name}`,
+      note: `Setor ke target: ${goalRow.title}`,
       date: new Date().toISOString(),
     });
 
