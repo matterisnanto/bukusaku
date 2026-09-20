@@ -17,11 +17,14 @@ import { ModalScanNota } from "@/components/modals/ModalScanNota";
 import { ModalInputManual } from "@/components/modals/ModalInputManual";
 import { ParsedTransaction } from "@/lib/aiParser";
 import { useSupabaseData } from "@/hooks/useSupabaseData";
+import { useSavingsGoals } from "@/hooks/useSavingsGoals";
+import { SavingsGoalWidget } from "@/components/dashboard/SavingsGoalWidget";
 
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<TabType>("beranda");
   const { user, userName, dompets, transactions, totalPemasukan, totalPengeluaran, loading, addDompet, updateDompetBalance, addTransaction } = useSupabaseData();
+  const { goals: savingsGoals, totalCurrent: savingsTotalCurrent } = useSavingsGoals();
 
   const [isTambahDompetOpen, setIsTambahDompetOpen] = useState(false);
   const [isPenyesuaianOpen, setIsPenyesuaianOpen] = useState(false);
@@ -64,6 +67,7 @@ export default function Home() {
         <div className="flex-1 space-y-6">
           <HeaderSaldo totalSaldo={totalSaldo} pemasukan={totalPemasukan} pengeluaran={totalPengeluaran} userName={userName} />
           <DompetSlider dompetList={dompets} onAddDompet={() => setIsTambahDompetOpen(true)} />
+          <SavingsGoalWidget totalCurrent={savingsTotalCurrent} goalCount={savingsGoals.length} />
           <QuickActions
             onScanClick={() => setIsScanOpen(true)}
             onManualClick={() => setIsManualOpen(true)}

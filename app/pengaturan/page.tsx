@@ -29,7 +29,8 @@ import {
   HelpCircle,
   ExternalLink,
   AlertTriangle,
-  Mail
+  Mail,
+  PiggyBank
 } from "lucide-react";
 import { ModalPenyesuaianSaldo } from "@/components/modals/ModalPenyesuaianSaldo";
 import { useSupabaseData } from "@/hooks/useSupabaseData";
@@ -161,7 +162,7 @@ export default function PengaturanPage() {
           <div className="h-px dark:bg-gray-800 bg-slate-200 mx-4" />
           <SettingItem icon={Wallet} title="Kelola Dompet" subtitle="Tambah atau edit dompet/rekening" href="/dompet" />
           <div className="h-px dark:bg-gray-800 bg-slate-200 mx-4" />
-          <SettingItem icon={Target} title="Target Tabungan" subtitle="Atur impian dan target dana" href="#" />
+          <SettingItem icon={PiggyBank} title="Target Tabungan" subtitle="Rencanakan dan pantau target menabung" href="/target-tabungan" />
           <div className="h-px dark:bg-gray-800 bg-slate-200 mx-4" />
           <SettingItem 
             icon={Scale} 

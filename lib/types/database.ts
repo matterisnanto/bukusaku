@@ -102,6 +102,43 @@ export function mapDbTransactionToApp(tx: DbTransaction): TransactionItem {
   };
 }
 
+// ── Savings Goals (Target Tabungan) ──
+export interface DbSavingsGoal {
+  id: string;
+  user_id: string;
+  name: string;
+  target_amount: number;
+  current_amount: number;
+  target_date: string | null;
+  icon: string;
+  color: string;
+  created_at: string;
+}
+
+export interface SavingsGoal {
+  id: string;
+  name: string;
+  targetAmount: number;
+  currentAmount: number;
+  targetDate: string | null;
+  icon: string;
+  color: string;
+  createdAt: string;
+}
+
+export function mapDbSavingsGoalToApp(g: DbSavingsGoal): SavingsGoal {
+  return {
+    id: g.id,
+    name: g.name,
+    targetAmount: Number(g.target_amount),
+    currentAmount: Number(g.current_amount),
+    targetDate: g.target_date,
+    icon: g.icon,
+    color: g.color,
+    createdAt: g.created_at,
+  };
+}
+
 function formatRelativeDate(dateStr: string): string {
   const d = new Date(dateStr);
   const now = new Date();
