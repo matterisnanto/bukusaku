@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS savings_goals (
   title       text NOT NULL,
   target_amount numeric NOT NULL DEFAULT 0,
   current_amount numeric NOT NULL DEFAULT 0,
-  target_date date,
+  deadline      date,
   icon        text NOT NULL DEFAULT 'PiggyBank',
   color       text NOT NULL DEFAULT '#6C5CE7',
   created_at  timestamp with time zone DEFAULT now() NOT NULL

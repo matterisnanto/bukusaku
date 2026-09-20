@@ -109,7 +109,7 @@ export interface DbSavingsGoal {
   title: string;
   target_amount: number;
   current_amount: number;
-  target_date: string | null;
+  deadline: string | null;
   icon: string;
   color: string;
   created_at: string;
@@ -132,7 +132,7 @@ export function mapDbSavingsGoalToApp(g: DbSavingsGoal): SavingsGoal {
     name: g.title,
     targetAmount: Number(g.target_amount),
     currentAmount: Number(g.current_amount),
-    targetDate: g.target_date,
+    targetDate: g.deadline,
     icon: g.icon,
     color: g.color,
     createdAt: g.created_at,

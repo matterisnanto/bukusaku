@@ -41,7 +41,7 @@ export function useSavingsGoals(): UseSavingsGoalsReturn {
         name: g.title,
         targetAmount: Number(g.target_amount),
         currentAmount: Number(g.current_amount),
-        targetDate: g.target_date,
+        targetDate: g.deadline,
         icon: g.icon,
         color: g.color,
         createdAt: g.created_at,
@@ -66,7 +66,7 @@ export function useSavingsGoals(): UseSavingsGoalsReturn {
       title: g.name,
       target_amount: g.targetAmount,
       current_amount: g.currentAmount || 0,
-      target_date: g.targetDate || null,
+      deadline: g.targetDate || null,
       icon: g.icon || "PiggyBank",
       color: g.color || "#6C5CE7",
     });
@@ -79,7 +79,7 @@ export function useSavingsGoals(): UseSavingsGoalsReturn {
     if (data.name !== undefined) updates.title = data.name;
     if (data.targetAmount !== undefined) updates.target_amount = data.targetAmount;
     if (data.currentAmount !== undefined) updates.current_amount = data.currentAmount;
-    if (data.targetDate !== undefined) updates.target_date = data.targetDate;
+    if (data.targetDate !== undefined) updates.deadline = data.targetDate;
     if (data.icon !== undefined) updates.icon = data.icon;
     if (data.color !== undefined) updates.color = data.color;
 
