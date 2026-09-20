@@ -91,11 +91,16 @@ export function useSavingsGoals(): UseSavingsGoalsReturn {
   const depositToGoal = useCallback(async (id: string, amount: number, walletId: string) => {
     if (amount <= 0) throw new Error("Jumlah setoran harus lebih dari 0");
 
-    const goal = goals.find((g) => g.id === id);
-    if (!goal) throw new Error("Target tidak ditemukan");
+    // Fetch fresh goal to avoid stale closure
+    const { data: goalRow, error: goalFetchErr } = await supabase
+      .from("savings_goals")
+      .select("current_amount, name")
+      .eq("id", id)
+      .single();
+    if (goalFetchErr || !goalRow) throw new Error("Target tidak ditemukan");
 
     // Update current_amount pada savings goal
-    const newCurrent = Number(goal.currentAmount) + amount;
+    const newCurrent = Number(goalRow.current_amount) + amount;
     const { error: goalErr } = await supabase
       .from("savings_goals")
       .update({ current_amount: newCurrent })
@@ -125,12 +130,12 @@ export function useSavingsGoals(): UseSavingsGoalsReturn {
       type: "pengeluaran",
       amount,
       category: "Tabungan",
-      note: `Setor ke target: ${goal.name}`,
+      note: `Setor ke target: ${goalRow.name}`,
       date: new Date().toISOString(),
     });
 
     await fetchGoals();
-  }, [supabase, goals, fetchGoals]);
+  }, [supabase, fetchGoals]);
 
   const deleteGoal = useCallback(async (id: string) => {
     const { error } = await supabase.from("savings_goals").delete().eq("id", id);
